@@ -1,0 +1,229 @@
+{
+  "schema": {
+    "train": {
+      "rows": 3000888,
+      "columns_ok": true,
+      "columns": [
+        "id",
+        "date",
+        "store_nbr",
+        "family",
+        "sales",
+        "onpromotion"
+      ]
+    },
+    "test": {
+      "rows": 28512,
+      "columns_ok": true,
+      "columns": [
+        "id",
+        "date",
+        "store_nbr",
+        "family",
+        "onpromotion"
+      ]
+    },
+    "stores": {
+      "rows": 54,
+      "columns_ok": true,
+      "columns": [
+        "store_nbr",
+        "city",
+        "state",
+        "type",
+        "cluster"
+      ]
+    },
+    "oil": {
+      "rows": 1218,
+      "columns_ok": true,
+      "columns": [
+        "date",
+        "dcoilwtico"
+      ]
+    },
+    "holidays_events": {
+      "rows": 350,
+      "columns_ok": true,
+      "columns": [
+        "date",
+        "type",
+        "locale",
+        "locale_name",
+        "description",
+        "transferred"
+      ]
+    },
+    "transactions": {
+      "rows": 83488,
+      "columns_ok": true,
+      "columns": [
+        "date",
+        "store_nbr",
+        "transactions"
+      ]
+    }
+  },
+  "train": {
+    "first_date": "2013-01-01",
+    "last_date": "2017-08-15",
+    "n_days_in_range": 1688,
+    "n_days_present": 1684,
+    "missing_dates": [
+      "2013-12-25",
+      "2014-12-25",
+      "2015-12-25",
+      "2016-12-25"
+    ],
+    "n_stores": 54,
+    "n_families": 33,
+    "n_series": 1782,
+    "rows_expected_if_complete": 3000888,
+    "duplicate_keys": 0,
+    "duplicate_ids": 0,
+    "null_cells": 0,
+    "negative_sales": 0,
+    "share_zero_sales_rows": 0.3129506999261552,
+    "share_fractional_sales_rows": 0.15399208500950384,
+    "share_promo_rows": 0.20371603338745065,
+    "first_date_with_any_promo": "2014-04-01",
+    "families_with_fractional_sales": [
+      "BREAD/BAKERY",
+      "DELI",
+      "FROZEN FOODS",
+      "GROCERY I",
+      "MEATS",
+      "POULTRY",
+      "PREPARED FOODS",
+      "PRODUCE",
+      "SEAFOOD"
+    ]
+  },
+  "near_closure_days": {
+    "2013-01-01": 0.981,
+    "2014-01-01": 0.963,
+    "2015-01-01": 0.981,
+    "2016-01-01": 0.981,
+    "2017-01-01": 0.981
+  },
+  "late_opening_stores": {
+    "36": "2013-05-09",
+    "53": "2014-05-29",
+    "20": "2015-02-13",
+    "29": "2015-03-20",
+    "21": "2015-07-24",
+    "42": "2015-08-21",
+    "22": "2015-10-09",
+    "52": "2017-04-20"
+  },
+  "recent_openings": {
+    "52": "2017-04-20"
+  },
+  "store_zero_stretches_7d_plus": {
+    "12": {
+      "days": 60,
+      "ends": "2015-05-28"
+    },
+    "14": {
+      "days": 38,
+      "ends": "2014-09-10"
+    },
+    "18": {
+      "days": 110,
+      "ends": "2016-12-02"
+    },
+    "24": {
+      "days": 101,
+      "ends": "2014-07-23"
+    },
+    "25": {
+      "days": 66,
+      "ends": "2016-10-26"
+    },
+    "30": {
+      "days": 23,
+      "ends": "2013-07-30"
+    }
+  },
+  "series": {
+    "window": "last 365 days of train",
+    "demand_class_counts": {
+      "smooth": 1108,
+      "erratic": 281,
+      "intermittent": 229,
+      "lumpy": 99,
+      "all_zero": 65
+    },
+    "all_zero_in_window": 65,
+    "all_zero_whole_history": 53,
+    "zero_share_over_50pct": 284,
+    "zero_share_quantiles": {
+      "0.25": 0.003,
+      "0.5": 0.003,
+      "0.75": 0.181,
+      "0.9": 0.719
+    },
+    "all_zero_families": {
+      "BOOKS": 28,
+      "LAWN AND GARDEN": 14,
+      "BABY CARE": 13,
+      "LADIESWEAR": 10
+    }
+  },
+  "test": {
+    "first_date": "2017-08-16",
+    "last_date": "2017-08-31",
+    "n_days": 16,
+    "rows": 28512,
+    "rows_expected": 28512,
+    "starts_day_after_train": true,
+    "share_promo_rows": 0.44083193041526375
+  },
+  "oil": {
+    "first_date": "2013-01-01",
+    "last_date": "2017-08-31",
+    "rows": 1218,
+    "missing_prices": 43,
+    "calendar_days_absent": 486
+  },
+  "transactions": {
+    "first_date": "2013-01-01",
+    "last_date": "2017-08-15",
+    "rows": 83488,
+    "rows_if_complete": 90828
+  },
+  "holidays": {
+    "first_date": "2012-03-02",
+    "last_date": "2017-12-26",
+    "rows": 350,
+    "by_type": {
+      "Holiday": 221,
+      "Event": 56,
+      "Additional": 51,
+      "Transfer": 12,
+      "Bridge": 5,
+      "Work Day": 5
+    },
+    "by_locale": {
+      "National": 174,
+      "Local": 152,
+      "Regional": 24
+    },
+    "transferred": 12,
+    "duplicate_date_locale_rows": 7
+  },
+  "panel": {
+    "rows": 3008016,
+    "n_series": 1782,
+    "n_days": 1688,
+    "complete_grid": true,
+    "closed_days": [
+      "2013-12-25",
+      "2014-12-25",
+      "2015-12-25",
+      "2016-12-25"
+    ],
+    "holiday_store_days_share": 0.05281288397402142,
+    "sales_total_matches_raw": true
+  }
+}
