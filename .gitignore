@@ -1,0 +1,12 @@
+# Raw and interim Kaggle data must never be committed (competition rule 7.B)
+/data/
+*.zip
+!results/**/*.zip
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.DS_Store
+colab_checkpoints/

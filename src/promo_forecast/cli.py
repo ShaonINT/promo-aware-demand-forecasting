@@ -1,0 +1,95 @@
+"""Command-line entry point: ``promo-forecast <stage>``.
+
+Each stage matches a ``make`` target, so ``make all`` is just these in order.
+"""
+
+from __future__ import annotations
+
+import argparse
+import subprocess
+import sys
+
+from promo_forecast import config
+from promo_forecast.config import Paths
+
+
+def cmd_download(args: argparse.Namespace) -> None:
+    """Download and unzip the competition files into data/raw."""
+    paths = Paths()
+    paths.raw.mkdir(parents=True, exist_ok=True)
+    if all((paths.raw / f).exists() for f in config.RAW_FILES) and not args.force:
+        print("Raw files already present; use --force to download again.")
+        return
+    subprocess.run(
+        ["kaggle", "competitions", "download", "-c", config.COMPETITION, "-p", str(paths.raw)],
+        check=True,
+    )
+    zip_path = paths.raw / f"{config.COMPETITION}.zip"
+    subprocess.run(["unzip", "-o", "-q", str(zip_path), "-d", str(paths.raw)], check=True)
+    zip_path.unlink()
+
+
+def cmd_validate(args: argparse.Namespace) -> None:
+    """Validate raw data and write docs/data_notes.md."""
+    from promo_forecast.data import validate
+
+    s = validate.run()
+    print(
+        f"Validated: {s['train']['n_series']} series, {s['train']['first_date']} to "
+        f"{s['train']['last_date']}. Notes in docs/data_notes.md"
+    )
+
+
+def cmd_panel(args: argparse.Namespace) -> None:
+    """Build data/interim/panel.parquet and oil.parquet."""
+    from promo_forecast.data import panel
+
+    p = panel.build_and_save()
+    print(f"Panel: {len(p):,} rows, {p['unique_id'].nunique():,} series")
+
+
+def cmd_folds(args: argparse.Namespace) -> None:
+    """Print the walk-forward folds."""
+    from promo_forecast.data.panel import load_panel
+    from promo_forecast.folds import folds_frame, make_folds
+
+    p = load_panel()
+    print(folds_frame(make_folds(p["ds"].max())).to_string(index=False))
+
+
+def cmd_benchmark(args: argparse.Namespace) -> None:
+    """Run Mac models on the selection folds."""
+    import pandas as pd
+
+    from promo_forecast.data.panel import load_panel
+    from promo_forecast.folds import make_folds, select_folds
+    from promo_forecast.harness import run_model
+    from promo_forecast.models.registry import get_models
+
+    paths = Paths()
+    panel = load_panel(paths)
+    oil = pd.read_parquet(paths.oil_file)
+    folds = select_folds(make_folds(panel["ds"].max()), config.SELECTION_FOLDS)
+    for model in get_models(args.models):
+        run_model(model, panel, folds, paths.results, oil=oil, overwrite=args.overwrite)
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(prog="promo-forecast")
+    sub = parser.add_subparsers(dest="stage", required=True)
+    d = sub.add_parser("download", help=cmd_download.__doc__)
+    d.add_argument("--force", action="store_true")
+    d.set_defaults(func=cmd_download)
+    sub.add_parser("validate", help=cmd_validate.__doc__).set_defaults(func=cmd_validate)
+    sub.add_parser("panel", help=cmd_panel.__doc__).set_defaults(func=cmd_panel)
+    sub.add_parser("folds", help=cmd_folds.__doc__).set_defaults(func=cmd_folds)
+    b = sub.add_parser("benchmark", help=cmd_benchmark.__doc__)
+    b.add_argument("--models", nargs="*", default=None, help="model names (default: all Mac)")
+    b.add_argument("--overwrite", action="store_true")
+    b.set_defaults(func=cmd_benchmark)
+    args = parser.parse_args(argv)
+    args.func(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

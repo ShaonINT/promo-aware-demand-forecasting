@@ -1,0 +1,50 @@
+[project]
+name = "promo-forecast"
+version = "0.1.0"
+description = "Promotion-aware grocery demand forecasting: a fair walk-forward benchmark of ~15 models on the Corporación Favorita data, honest model selection and calibrated forecast ranges."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "Shaon Biswas" }]
+dependencies = [
+    "lightgbm==4.7.0",
+    "matplotlib==3.11.2",
+    "mlforecast==1.1.0",
+    "numpy==2.4.6",
+    "pandas==2.3.3",
+    "pyarrow==26.0.1",
+    "scikit-learn==1.9.1",
+    "scipy==1.17.1",
+    "statsforecast==2.1.1",
+    "utilsforecast==0.2.17",
+    "xgboost==3.2.0",
+]
+
+[project.scripts]
+promo-forecast = "promo_forecast.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/promo_forecast"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "NPY", "PD002"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[dependency-groups]
+dev = [
+    "kaggle==2.2.5",
+    "nbformat==5.11.1",
+    "pytest==9.2.0",
+    "ruff==0.17.6",
+]
