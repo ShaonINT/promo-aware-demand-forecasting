@@ -42,7 +42,8 @@ own.
    every model and fold, so if the session drops, reconnect and run all cells
    again: finished (model, fold) pairs are skipped.
 
-**Stages.** `STAGE = "selection"` runs folds 1-6. `STAGE = "holdout"` runs
+**Stages.** `STAGE = "final"` retrains on all data and forecasts the 16
+test days (Phase 5). `STAGE = "selection"` runs folds 1-6. `STAGE = "holdout"` runs
 folds 7-8 and only works after Phase 3: upload `results/selection.json` when
 asked, and only models it names will run.
 
@@ -53,7 +54,7 @@ upload the data zip again."""
     ),
     code(
         f"""# --- Settings ---------------------------------------------------------
-STAGE = "selection"            # "selection" (folds 1-6) or "holdout" (folds 7-8)
+STAGE = "selection"  # "selection" (folds 1-6), "holdout" (folds 7-8) or "final" (all data)
 MODELS = ["nhits", "tft", "chronos_bolt"]  # fallbacks: "tide", "chronos_bolt_small"
 SOURCE = "zip"                 # "zip" (upload the source bundle) or "git" (public repo)
 DATA = "upload"                # "upload" (favorita-raw-data.zip) or "kaggle" (needs a secret)
@@ -183,6 +184,17 @@ if STAGE == "holdout":
     MODELS = [m for m in named if m in colab_models()]
     print(f"Holdout models to run here: {MODELS}")
 
+if STAGE == "final":  # retrain on all data, forecast the 16 test days
+    from promo_forecast import final
+    src = "/content/selection.json" if os.path.exists("/content/selection.json") else (
+        RESULTS / "selection.json")
+    shutil.copy(src, paths.selection_file)
+    for name in [m for m in final.final_members(paths) if m in colab_models()]:
+        final.run_final(colab_models()[name](), paths)
+        shutil.copytree(paths.results / "final" / name, RESULTS / "final" / name,
+                        dirs_exist_ok=True)
+    MODELS = []  # nothing left for the fold loop below
+
 for name in MODELS:
     model = colab_models()[name]()
     t0 = time.perf_counter()
@@ -199,15 +211,19 @@ for name in MODELS:
     md("## Summary and download"),
     code(
         """from promo_forecast.results_io import load_runs, runs_frame
-stage_dir = "benchmark" if STAGE == "selection" else "holdout"
-runs = runs_frame(load_runs(RESULTS, stage_dir))
-runs = runs[runs["model"].isin([colab_models()[m]().name for m in MODELS])]
-display(runs.groupby("model")[["overall_rmsle", "promo_wape", "runtime_seconds"]].agg(
-    ["mean", "sum"]).round(4))
-
 bundle = Path("/content/colab_results")
 shutil.rmtree(bundle, ignore_errors=True)
-for m in runs["model"].unique():
+if STAGE == "final":
+    shutil.copytree(RESULTS / "final", bundle / "final", dirs_exist_ok=True)
+    done = []
+else:
+    stage_dir = "benchmark" if STAGE == "selection" else "holdout"
+    runs = runs_frame(load_runs(RESULTS, stage_dir))
+    runs = runs[runs["model"].isin([colab_models()[m]().name for m in MODELS])]
+    display(runs.groupby("model")[["overall_rmsle", "promo_wape", "runtime_seconds"]].agg(
+        ["mean", "sum"]).round(4))
+    done = runs["model"].unique()
+for m in done:
     for sub in (stage_dir, "predictions"):
         src = RESULTS / sub / m
         if src.exists():
