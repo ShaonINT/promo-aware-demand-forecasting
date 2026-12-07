@@ -76,14 +76,10 @@ def holiday_flags(
     ).astype(np.int8)
     grid["is_event"] = grid["ds"].isin(events).astype(np.int8)
     grid["is_workday"] = grid["ds"].isin(workdays).astype(np.int8)
-    return grid[
-        ["store_nbr", "ds", "is_holiday", "is_national_holiday", "is_event", "is_workday"]
-    ]
+    return grid[["store_nbr", "ds", "is_holiday", "is_national_holiday", "is_event", "is_workday"]]
 
 
-def build_panel(
-    sales: pd.DataFrame, stores: pd.DataFrame, holidays: pd.DataFrame
-) -> pd.DataFrame:
+def build_panel(sales: pd.DataFrame, stores: pd.DataFrame, holidays: pd.DataFrame) -> pd.DataFrame:
     """Complete store x family x date grid from a train-like frame.
 
     ``sales`` needs ``date, store_nbr, family, onpromotion`` and, for training

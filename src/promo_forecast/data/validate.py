@@ -104,9 +104,7 @@ def validate_raw(raw: dict[str, pd.DataFrame]) -> dict:
     late = first_sale[first_sale > dates.min() + pd.Timedelta(days=30)].sort_values()
     s["late_opening_stores"] = {int(k): v.date().isoformat() for k, v in late.items()}
     recent_cut = dates.max() - pd.Timedelta(days=365)
-    s["recent_openings"] = {
-        int(k): v.date().isoformat() for k, v in late.items() if v > recent_cut
-    }
+    s["recent_openings"] = {int(k): v.date().isoformat() for k, v in late.items() if v > recent_cut}
 
     # Long all-zero stretches for a whole store after it opened (temporary closures)
     gaps = {}
@@ -254,23 +252,23 @@ hand; rerun the command instead.
 
 ## Training data coverage
 
-- Dates: {t['first_date']} to {t['last_date']}, {t['n_days_in_range']:,} calendar days,
-  {t['n_days_present']:,} present.
-- Missing dates (no rows for any store): {', '.join(t['missing_dates']) or 'none'}.
+- Dates: {t["first_date"]} to {t["last_date"]}, {t["n_days_in_range"]:,} calendar days,
+  {t["n_days_present"]:,} present.
+- Missing dates (no rows for any store): {", ".join(t["missing_dates"]) or "none"}.
   These are store closures; the panel fills them with zero sales and flags
   them `is_closed`.
-- {t['n_stores']} stores x {t['n_families']} families = {t['n_series']:,} series.
-- Rows: {summary['schema']['train']['rows']:,}; a complete grid over the present
-  dates would have {t['rows_expected_if_complete']:,}.
-- Duplicate (date, store, family) keys: {t['duplicate_keys']}; duplicate ids:
-  {t['duplicate_ids']}; empty cells: {t['null_cells']}; negative sales:
-  {t['negative_sales']}.
-- {pct(t['share_zero_sales_rows'])} of rows have zero sales.
-- {pct(t['share_fractional_sales_rows'])} of rows have fractional sales (sold by
+- {t["n_stores"]} stores x {t["n_families"]} families = {t["n_series"]:,} series.
+- Rows: {summary["schema"]["train"]["rows"]:,}; a complete grid over the present
+  dates would have {t["rows_expected_if_complete"]:,}.
+- Duplicate (date, store, family) keys: {t["duplicate_keys"]}; duplicate ids:
+  {t["duplicate_ids"]}; empty cells: {t["null_cells"]}; negative sales:
+  {t["negative_sales"]}.
+- {pct(t["share_zero_sales_rows"])} of rows have zero sales.
+- {pct(t["share_fractional_sales_rows"])} of rows have fractional sales (sold by
   weight). Families with more than 1% fractional rows:
-  {', '.join(t['families_with_fractional_sales'])}.
-- {pct(t['share_promo_rows'])} of rows have at least one item on promotion. The
-  first non-zero promotion count appears on {t['first_date_with_any_promo']};
+  {", ".join(t["families_with_fractional_sales"])}.
+- {pct(t["share_promo_rows"])} of rows have at least one item on promotion. The
+  first non-zero promotion count appears on {t["first_date_with_any_promo"]};
   before that `onpromotion` is always 0, so early zeros mean "not recorded"
   as much as "no promotion".
 
@@ -301,17 +299,17 @@ closures or refits):
 
 ## Zero-sales and intermittent series
 
-Over the {se['window']}, using the Syntetos-Boylan classes (ADI cut-off
+Over the {se["window"]}, using the Syntetos-Boylan classes (ADI cut-off
 {ADI_CUTOFF}, CV-squared cut-off {CV2_CUTOFF}):
 
 | Demand class | Series |
 | --- | --- |
 {cls_rows}
 
-- {se['all_zero_in_window']} series sold nothing in that window;
-  {se['all_zero_whole_history']} sold nothing in the whole history.
+- {se["all_zero_in_window"]} series sold nothing in that window;
+  {se["all_zero_whole_history"]} sold nothing in the whole history.
   By family: {zfam}.
-- {se['zero_share_over_50pct']} series have zero sales on more than half of
+- {se["zero_share_over_50pct"]} series have zero sales on more than half of
   those days.
 - Share of zero days per series: 25th percentile {q[0.25]}, median {q[0.5]},
   75th percentile {q[0.75]}, 90th percentile {q[0.9]}.
@@ -321,34 +319,34 @@ and results are also reported on the intermittent and lumpy subset.
 
 ## Test file (the real future)
 
-- Dates: {te['first_date']} to {te['last_date']} ({te['n_days']} days); starts the
-  day after training ends: {te['starts_day_after_train']}.
-- Rows: {te['rows']:,} (expected {te['rows_expected']:,}).
-- {pct(te['share_promo_rows'])} of rows have a promotion. These promotion counts
+- Dates: {te["first_date"]} to {te["last_date"]} ({te["n_days"]} days); starts the
+  day after training ends: {te["starts_day_after_train"]}.
+- Rows: {te["rows"]:,} (expected {te["rows_expected"]:,}).
+- {pct(te["share_promo_rows"])} of rows have a promotion. These promotion counts
   are known in advance and feed the final forecast.
 
 ## Oil, transactions and holidays
 
-- Oil: {oil['first_date']} to {oil['last_date']}, {oil['rows']:,} rows, {oil['missing_prices']}
-  missing prices, {oil['calendar_days_absent']} calendar days absent (weekends and
+- Oil: {oil["first_date"]} to {oil["last_date"]}, {oil["rows"]:,} rows, {oil["missing_prices"]}
+  missing prices, {oil["calendar_days_absent"]} calendar days absent (weekends and
   market holidays). Only prices on or before each cutoff are used, held flat
   over the forecast window.
-- Transactions: {tr['first_date']} to {tr['last_date']}, {tr['rows']:,} rows versus
-  {tr['rows_if_complete']:,} for a complete store x day grid. Not used as a
+- Transactions: {tr["first_date"]} to {tr["last_date"]}, {tr["rows"]:,} rows versus
+  {tr["rows_if_complete"]:,} for a complete store x day grid. Not used as a
   feature: they are only known after the day ends and largely restate lagged
   sales.
-- Holidays and events: {hol['first_date']} to {hol['last_date']}, {hol['rows']} rows;
-  {hol['transferred']} transferred (treated as normal days, with the matching
-  `Transfer` row as the day off). Types: {hol['by_type']}. Locales:
-  {hol['by_locale']}.
+- Holidays and events: {hol["first_date"]} to {hol["last_date"]}, {hol["rows"]} rows;
+  {hol["transferred"]} transferred (treated as normal days, with the matching
+  `Transfer` row as the day off). Types: {hol["by_type"]}. Locales:
+  {hol["by_locale"]}.
 
 ## Panel
 
-- {p.get('rows', 0):,} rows = {p.get('n_series', 0):,} series x {p.get('n_days', 0):,} days;
-  complete grid: {p.get('complete_grid')}.
-- Total sales match the raw file: {p.get('sales_total_matches_raw')}.
-- Closed days flagged: {', '.join(p.get('closed_days', [])) or 'none'}.
-- {pct(p.get('holiday_store_days_share', 0))} of store-days are holidays for that
+- {p.get("rows", 0):,} rows = {p.get("n_series", 0):,} series x {p.get("n_days", 0):,} days;
+  complete grid: {p.get("complete_grid")}.
+- Total sales match the raw file: {p.get("sales_total_matches_raw")}.
+- Closed days flagged: {", ".join(p.get("closed_days", [])) or "none"}.
+- {pct(p.get("holiday_store_days_share", 0))} of store-days are holidays for that
   store (national, or regional/local matching the store's state or city).
 """
     path.parent.mkdir(parents=True, exist_ok=True)

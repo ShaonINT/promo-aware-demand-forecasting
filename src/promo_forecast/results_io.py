@@ -72,7 +72,13 @@ def package_versions() -> dict[str, str]:
 
 
 def git_commit() -> str:
-    """Current git commit, or 'unknown' outside a repository."""
+    """Current git commit.
+
+    Order: ``PF_GIT_COMMIT``, then ``git``, then a ``COMMIT`` file at the project
+    root (written into the Colab source bundle), else 'unknown'.
+    """
+    if os.environ.get("PF_GIT_COMMIT"):
+        return os.environ["PF_GIT_COMMIT"]
     try:
         return (
             subprocess.check_output(
@@ -82,7 +88,11 @@ def git_commit() -> str:
             .strip()
         )
     except (OSError, subprocess.CalledProcessError):
-        return "unknown"
+        pass
+    from promo_forecast.config import project_root  # noqa: PLC0415
+
+    commit_file = project_root() / "COMMIT"
+    return commit_file.read_text().strip() if commit_file.exists() else "unknown"
 
 
 def environment_info() -> dict:
