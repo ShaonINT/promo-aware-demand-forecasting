@@ -12,3 +12,4 @@ __pycache__/
 colab_checkpoints/
 dist/
 lightning_logs/
+*.log
