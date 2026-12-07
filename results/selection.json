@@ -1,0 +1,467 @@
+{
+  "chosen": "ensemble",
+  "runner_up": "xgboost",
+  "order": [
+    "ensemble",
+    "xgboost",
+    "lightgbm",
+    "tft",
+    "nhits",
+    "chronos_bolt",
+    "auto_ets",
+    "auto_arima",
+    "auto_theta",
+    "ridge",
+    "moving_average_28",
+    "adida",
+    "seasonal_naive",
+    "mstl",
+    "naive"
+  ],
+  "tie_group": [
+    "ensemble",
+    "xgboost"
+  ],
+  "table": [
+    {
+      "model": "xgboost",
+      "model_family": "ml",
+      "platform": "mac",
+      "mean_rmsle": 0.4287418659217111,
+      "std_rmsle": 0.05282220940408215,
+      "mean_promo_wape": 0.13608422062761139,
+      "mean_normal_rmsle": 0.5074170568793813,
+      "mean_promo_rmsle": 0.3150257964625536,
+      "mean_wape": 0.13836097032484493,
+      "mean_bias": -0.014697387534666257,
+      "total_runtime_seconds": 57.877,
+      "n_folds": 6
+    },
+    {
+      "model": "ensemble",
+      "model_family": "ensemble",
+      "platform": "colab+mac",
+      "mean_rmsle": 0.4300768839661109,
+      "std_rmsle": 0.051483534102973134,
+      "mean_promo_wape": 0.13452149385372197,
+      "mean_normal_rmsle": 0.5062767814879618,
+      "mean_promo_rmsle": 0.32078960530781725,
+      "mean_wape": 0.13698872075317256,
+      "mean_bias": -0.005024655814580143,
+      "total_runtime_seconds": 624.568,
+      "n_folds": 6
+    },
+    {
+      "model": "lightgbm",
+      "model_family": "ml",
+      "platform": "mac",
+      "mean_rmsle": 0.433815773567289,
+      "std_rmsle": 0.05282265622574349,
+      "mean_promo_wape": 0.14250745714856936,
+      "mean_normal_rmsle": 0.5088241247225539,
+      "mean_promo_rmsle": 0.3270141361217583,
+      "mean_wape": 0.14475955728058296,
+      "mean_bias": -0.008442887792739044,
+      "total_runtime_seconds": 99.191,
+      "n_folds": 6
+    },
+    {
+      "model": "tft",
+      "model_family": "deep_learning",
+      "platform": "colab",
+      "mean_rmsle": 0.47819860939335923,
+      "std_rmsle": 0.0681933951102641,
+      "mean_promo_wape": 0.15769970097041267,
+      "mean_normal_rmsle": 0.5333883843401682,
+      "mean_promo_rmsle": 0.39935135914264525,
+      "mean_wape": 0.16009314679241107,
+      "mean_bias": 0.008066307883664862,
+      "total_runtime_seconds": 467.405,
+      "n_folds": 6
+    },
+    {
+      "model": "nhits",
+      "model_family": "deep_learning",
+      "platform": "colab",
+      "mean_rmsle": 0.47839651929028876,
+      "std_rmsle": 0.06954890929336173,
+      "mean_promo_wape": 0.1760108327265436,
+      "mean_normal_rmsle": 0.5287291860178991,
+      "mean_promo_rmsle": 0.40778072840244817,
+      "mean_wape": 0.17919501266376522,
+      "mean_bias": -0.0019622938057902084,
+      "total_runtime_seconds": 167.24,
+      "n_folds": 6
+    },
+    {
+      "model": "chronos_bolt",
+      "model_family": "foundation",
+      "platform": "colab",
+      "mean_rmsle": 0.4788736989810103,
+      "std_rmsle": 0.08112247530582617,
+      "mean_promo_wape": 0.15646606548350442,
+      "mean_normal_rmsle": 0.5315067006104867,
+      "mean_promo_rmsle": 0.4022517803700325,
+      "mean_wape": 0.15988213680417843,
+      "mean_bias": 0.006768686971185289,
+      "total_runtime_seconds": 116.806,
+      "n_folds": 6
+    },
+    {
+      "model": "auto_ets",
+      "model_family": "statistical",
+      "platform": "mac",
+      "mean_rmsle": 0.49691231736474517,
+      "std_rmsle": 0.06994345512806346,
+      "mean_promo_wape": 0.25972860608051,
+      "mean_normal_rmsle": 0.5316992109697886,
+      "mean_promo_rmsle": 0.4472676580405192,
+      "mean_wape": 0.26045164713219154,
+      "mean_bias": 0.08760525596977546,
+      "total_runtime_seconds": 145.399,
+      "n_folds": 6
+    },
+    {
+      "model": "auto_arima",
+      "model_family": "statistical",
+      "platform": "mac",
+      "mean_rmsle": 0.5046971181612655,
+      "std_rmsle": 0.06579321572857157,
+      "mean_promo_wape": 0.22801948178600231,
+      "mean_normal_rmsle": 0.542512329509682,
+      "mean_promo_rmsle": 0.4528018316914877,
+      "mean_wape": 0.2297818889976965,
+      "mean_bias": -0.06328772352363916,
+      "total_runtime_seconds": 268.319,
+      "n_folds": 6
+    },
+    {
+      "model": "auto_theta",
+      "model_family": "statistical",
+      "platform": "mac",
+      "mean_rmsle": 0.505522107304263,
+      "std_rmsle": 0.06721725726967535,
+      "mean_promo_wape": 0.1775963318298026,
+      "mean_normal_rmsle": 0.5331803316469682,
+      "mean_promo_rmsle": 0.46841030643718967,
+      "mean_wape": 0.18004052490437936,
+      "mean_bias": 0.04136985759920541,
+      "total_runtime_seconds": 266.116,
+      "n_folds": 6
+    },
+    {
+      "model": "ridge",
+      "model_family": "ml",
+      "platform": "mac",
+      "mean_rmsle": 0.5160829548731133,
+      "std_rmsle": 0.06703598975443414,
+      "mean_promo_wape": 0.23827484516123296,
+      "mean_normal_rmsle": 0.5515438263086302,
+      "mean_promo_rmsle": 0.46784824382699175,
+      "mean_wape": 0.23982242729533423,
+      "mean_bias": 0.07278725162984717,
+      "total_runtime_seconds": 15.004999999999999,
+      "n_folds": 6
+    },
+    {
+      "model": "moving_average_28",
+      "model_family": "baseline",
+      "platform": "mac",
+      "mean_rmsle": 0.5513473824550091,
+      "std_rmsle": 0.05429602929679861,
+      "mean_promo_wape": 0.24360090521197217,
+      "mean_normal_rmsle": 0.5935978255191002,
+      "mean_promo_rmsle": 0.4925504508404419,
+      "mean_wape": 0.24734473351115302,
+      "mean_bias": 0.058988163539847066,
+      "total_runtime_seconds": 0.051000000000000004,
+      "n_folds": 6
+    },
+    {
+      "model": "adida",
+      "model_family": "statistical",
+      "platform": "mac",
+      "mean_rmsle": 0.5561672515164066,
+      "std_rmsle": 0.06116912949193867,
+      "mean_promo_wape": 0.2627473412750478,
+      "mean_normal_rmsle": 0.6002728127818896,
+      "mean_promo_rmsle": 0.494860208178691,
+      "mean_wape": 0.2663267215133278,
+      "mean_bias": 0.10046035976620447,
+      "total_runtime_seconds": 23.609,
+      "n_folds": 6
+    },
+    {
+      "model": "seasonal_naive",
+      "model_family": "baseline",
+      "platform": "mac",
+      "mean_rmsle": 0.5911456185167546,
+      "std_rmsle": 0.07445822332722013,
+      "mean_promo_wape": 0.18861861159583115,
+      "mean_normal_rmsle": 0.6708844862645601,
+      "mean_promo_rmsle": 0.4778182755477834,
+      "mean_wape": 0.19133867261770757,
+      "mean_bias": 0.06559943244020074,
+      "total_runtime_seconds": 0.893,
+      "n_folds": 6
+    },
+    {
+      "model": "mstl",
+      "model_family": "statistical",
+      "platform": "mac",
+      "mean_rmsle": 0.6072334326709999,
+      "std_rmsle": 0.08762390414424544,
+      "mean_promo_wape": 0.44282375311098404,
+      "mean_normal_rmsle": 0.6065802205256895,
+      "mean_promo_rmsle": 0.6037016655126705,
+      "mean_wape": 0.43946650895771605,
+      "mean_bias": 0.14027516549454552,
+      "total_runtime_seconds": 246.186,
+      "n_folds": 6
+    },
+    {
+      "model": "naive",
+      "model_family": "baseline",
+      "platform": "mac",
+      "mean_rmsle": 0.6946165338147496,
+      "std_rmsle": 0.046800512257104875,
+      "mean_promo_wape": 0.5187059143901891,
+      "mean_normal_rmsle": 0.7482658493010611,
+      "mean_promo_rmsle": 0.625703135125492,
+      "mean_wape": 0.5183697647076317,
+      "mean_bias": 0.4371064609067525,
+      "total_runtime_seconds": 1.1440000000000001,
+      "n_folds": 6
+    }
+  ],
+  "rule_version": 1,
+  "rule_text": "Lowest mean RMSLE across selection folds 1-6. Models within 1% of the leader are ordered by mean promotion-day WAPE; if those are also within 1%, by total runtime, only when both ran on the same platform.",
+  "folds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "holdout_models": [
+    "ensemble",
+    "xgboost",
+    "lightgbm",
+    "tft",
+    "seasonal_naive"
+  ],
+  "ensemble_members": [
+    "xgboost",
+    "lightgbm",
+    "tft"
+  ],
+  "holdout_folds": [
+    7,
+    8
+  ],
+  "created_at": "2026-12-07T01:46:09+00:00",
+  "git_commit": "e176094",
+  "significance": {
+    "diebold_mariano": [
+      {
+        "chosen": "ensemble",
+        "other": "naive",
+        "n": 96,
+        "mean_diff": -0.297142,
+        "stat": -12.214916,
+        "p_value": 0.0,
+        "p_holm": 0.0,
+        "chosen_better": true
+      },
+      {
+        "chosen": "ensemble",
+        "other": "seasonal_naive",
+        "n": 96,
+        "mean_diff": -0.166898,
+        "stat": -7.590046,
+        "p_value": 0.0,
+        "p_holm": 0.0,
+        "chosen_better": true
+      },
+      {
+        "chosen": "ensemble",
+        "other": "mstl",
+        "n": 96,
+        "mean_diff": -0.187956,
+        "stat": -6.199181,
+        "p_value": 0.0,
+        "p_holm": 0.0,
+        "chosen_better": true
+      },
+      {
+        "chosen": "ensemble",
+        "other": "moving_average_28",
+        "n": 96,
+        "mean_diff": -0.119266,
+        "stat": -6.056302,
+        "p_value": 0.0,
+        "p_holm": 0.0,
+        "chosen_better": true
+      },
+      {
+        "chosen": "ensemble",
+        "other": "adida",
+        "n": 96,
+        "mean_diff": -0.125265,
+        "stat": -5.053255,
+        "p_value": 2e-06,
+        "p_holm": 2.1e-05,
+        "chosen_better": true
+      },
+      {
+        "chosen": "ensemble",
+        "other": "ridge",
+        "n": 96,
+        "mean_diff": -0.082912,
+        "stat": -4.228534,
+        "p_value": 5.4e-05,
+        "p_holm": 0.000487,
+        "chosen_better": true
+      },
+      {
+        "chosen": "ensemble",
+        "other": "auto_arima",
+        "n": 96,
+        "mean_diff": -0.071152,
+        "stat": -4.186149,
+        "p_value": 6.3e-05,
+        "p_holm": 0.000507,
+        "chosen_better": true
+      },
+      {
+        "chosen": "ensemble",
+        "other": "auto_theta",
+        "n": 96,
+        "mean_diff": -0.072143,
+        "stat": -4.037151,
+        "p_value": 0.00011,
+        "p_holm": 0.000767,
+        "chosen_better": true
+      },
+      {
+        "chosen": "ensemble",
+        "other": "auto_ets",
+        "n": 96,
+        "mean_diff": -0.063824,
+        "stat": -3.864358,
+        "p_value": 0.000204,
+        "p_holm": 0.001221,
+        "chosen_better": true
+      },
+      {
+        "chosen": "ensemble",
+        "other": "nhits",
+        "n": 96,
+        "mean_diff": -0.045719,
+        "stat": -3.108391,
+        "p_value": 0.002482,
+        "p_holm": 0.01241,
+        "chosen_better": true
+      },
+      {
+        "chosen": "ensemble",
+        "other": "tft",
+        "n": 96,
+        "mean_diff": -0.045374,
+        "stat": -2.834414,
+        "p_value": 0.005608,
+        "p_holm": 0.022434,
+        "chosen_better": true
+      },
+      {
+        "chosen": "ensemble",
+        "other": "chronos_bolt",
+        "n": 96,
+        "mean_diff": -0.047629,
+        "stat": -2.575826,
+        "p_value": 0.011542,
+        "p_holm": 0.034625,
+        "chosen_better": true
+      },
+      {
+        "chosen": "ensemble",
+        "other": "lightgbm",
+        "n": 96,
+        "mean_diff": -0.003346,
+        "stat": -2.518131,
+        "p_value": 0.01347,
+        "p_holm": 0.034625,
+        "chosen_better": true
+      },
+      {
+        "chosen": "ensemble",
+        "other": "xgboost",
+        "n": 96,
+        "mean_diff": 0.00103,
+        "stat": 0.554652,
+        "p_value": 0.580436,
+        "p_holm": 0.580436,
+        "chosen_better": false
+      }
+    ],
+    "friedman_nemenyi": {
+      "n_blocks": 198,
+      "n_models": 15,
+      "friedman_stat": 1962.4757575757576,
+      "friedman_p": 0.0,
+      "alpha": 0.05,
+      "critical_difference": 1.524244660597145,
+      "average_rank": {
+        "ensemble": 2.2475,
+        "xgboost": 2.5,
+        "lightgbm": 3.3636,
+        "nhits": 6.1919,
+        "chronos_bolt": 6.2576,
+        "tft": 6.2929,
+        "auto_theta": 6.8586,
+        "auto_ets": 6.9899,
+        "auto_arima": 8.8434,
+        "ridge": 9.0657,
+        "moving_average_28": 10.5455,
+        "adida": 11.6414,
+        "seasonal_naive": 11.9697,
+        "mstl": 12.7727,
+        "naive": 14.4596
+      }
+    },
+    "nemenyi_groups": [
+      [
+        "ensemble",
+        "xgboost",
+        "lightgbm"
+      ],
+      [
+        "nhits",
+        "chronos_bolt",
+        "tft",
+        "auto_theta",
+        "auto_ets"
+      ],
+      [
+        "auto_arima",
+        "ridge"
+      ],
+      [
+        "ridge",
+        "moving_average_28"
+      ],
+      [
+        "moving_average_28",
+        "adida",
+        "seasonal_naive"
+      ],
+      [
+        "adida",
+        "seasonal_naive",
+        "mstl"
+      ]
+    ],
+    "note": "Reported for context; the decision follows the rule only."
+  }
+}

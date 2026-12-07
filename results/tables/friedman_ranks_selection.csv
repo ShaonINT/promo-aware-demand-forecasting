@@ -1,0 +1,16 @@
+model,average_rank
+ensemble,2.2475
+xgboost,2.5
+lightgbm,3.3636
+nhits,6.1919
+chronos_bolt,6.2576
+tft,6.2929
+auto_theta,6.8586
+auto_ets,6.9899
+auto_arima,8.8434
+ridge,9.0657
+moving_average_28,10.5455
+adida,11.6414
+seasonal_naive,11.9697
+mstl,12.7727
+naive,14.4596
