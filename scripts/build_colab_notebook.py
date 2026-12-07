@@ -146,7 +146,7 @@ subprocess.run(["promo-forecast", "panel"], check=True)"""
     ),
     md("## Run the models"),
     code(
-        """import json, shutil, sys, time, warnings, logging
+        """import json, os, shutil, sys, time, warnings, logging
 from pathlib import Path
 # A fresh editable install is only on sys.path after a restart; add it now.
 if "/content/repo/src" not in sys.path:
@@ -170,11 +170,18 @@ oil = pd.read_parquet(paths.oil_file)
 fold_numbers = config.SELECTION_FOLDS if STAGE == "selection" else config.HOLDOUT_FOLDS
 folds = select_folds(make_folds(panel["ds"].max()), fold_numbers)
 
-if STAGE == "holdout" and not (RESULTS / "selection.json").exists():
-    from google.colab import files
-    print("Upload results/selection.json from the Mac")
-    up = files.upload()
-    (RESULTS / "selection.json").write_bytes(up[next(iter(up))])
+if STAGE == "holdout":
+    if os.path.exists("/content/selection.json"):  # dropped in the Files panel
+        shutil.copy("/content/selection.json", RESULTS / "selection.json")
+    elif not (RESULTS / "selection.json").exists():
+        from google.colab import files
+        print("Upload results/selection.json from the Mac")
+        up = files.upload()
+        (RESULTS / "selection.json").write_bytes(up[next(iter(up))])
+    # only the GPU models that the locked selection names
+    named = json.loads((RESULTS / "selection.json").read_text())["holdout_models"]
+    MODELS = [m for m in named if m in colab_models()]
+    print(f"Holdout models to run here: {MODELS}")
 
 for name in MODELS:
     model = colab_models()[name]()
