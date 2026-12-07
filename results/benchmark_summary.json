@@ -1,0 +1,785 @@
+{
+  "folds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "n_models": 11,
+  "leaderboard": [
+    {
+      "model": "xgboost",
+      "model_family": "ml",
+      "platform": "mac",
+      "mean_rmsle": 0.42874,
+      "std_rmsle": 0.05282,
+      "mean_promo_wape": 0.13608,
+      "mean_normal_rmsle": 0.50742,
+      "mean_promo_rmsle": 0.31503,
+      "mean_wape": 0.13836,
+      "mean_bias": -0.0147,
+      "total_runtime_seconds": 57.877,
+      "n_folds": 6
+    },
+    {
+      "model": "lightgbm",
+      "model_family": "ml",
+      "platform": "mac",
+      "mean_rmsle": 0.43382,
+      "std_rmsle": 0.05282,
+      "mean_promo_wape": 0.14251,
+      "mean_normal_rmsle": 0.50882,
+      "mean_promo_rmsle": 0.32701,
+      "mean_wape": 0.14476,
+      "mean_bias": -0.00844,
+      "total_runtime_seconds": 99.191,
+      "n_folds": 6
+    },
+    {
+      "model": "auto_ets",
+      "model_family": "statistical",
+      "platform": "mac",
+      "mean_rmsle": 0.49691,
+      "std_rmsle": 0.06994,
+      "mean_promo_wape": 0.25973,
+      "mean_normal_rmsle": 0.5317,
+      "mean_promo_rmsle": 0.44727,
+      "mean_wape": 0.26045,
+      "mean_bias": 0.08761,
+      "total_runtime_seconds": 145.399,
+      "n_folds": 6
+    },
+    {
+      "model": "auto_arima",
+      "model_family": "statistical",
+      "platform": "mac",
+      "mean_rmsle": 0.5047,
+      "std_rmsle": 0.06579,
+      "mean_promo_wape": 0.22802,
+      "mean_normal_rmsle": 0.54251,
+      "mean_promo_rmsle": 0.4528,
+      "mean_wape": 0.22978,
+      "mean_bias": -0.06329,
+      "total_runtime_seconds": 268.319,
+      "n_folds": 6
+    },
+    {
+      "model": "auto_theta",
+      "model_family": "statistical",
+      "platform": "mac",
+      "mean_rmsle": 0.50552,
+      "std_rmsle": 0.06722,
+      "mean_promo_wape": 0.1776,
+      "mean_normal_rmsle": 0.53318,
+      "mean_promo_rmsle": 0.46841,
+      "mean_wape": 0.18004,
+      "mean_bias": 0.04137,
+      "total_runtime_seconds": 266.116,
+      "n_folds": 6
+    },
+    {
+      "model": "ridge",
+      "model_family": "ml",
+      "platform": "mac",
+      "mean_rmsle": 0.51608,
+      "std_rmsle": 0.06704,
+      "mean_promo_wape": 0.23827,
+      "mean_normal_rmsle": 0.55154,
+      "mean_promo_rmsle": 0.46785,
+      "mean_wape": 0.23982,
+      "mean_bias": 0.07279,
+      "total_runtime_seconds": 15.005,
+      "n_folds": 6
+    },
+    {
+      "model": "moving_average_28",
+      "model_family": "baseline",
+      "platform": "mac",
+      "mean_rmsle": 0.55135,
+      "std_rmsle": 0.0543,
+      "mean_promo_wape": 0.2436,
+      "mean_normal_rmsle": 0.5936,
+      "mean_promo_rmsle": 0.49255,
+      "mean_wape": 0.24734,
+      "mean_bias": 0.05899,
+      "total_runtime_seconds": 0.051,
+      "n_folds": 6
+    },
+    {
+      "model": "adida",
+      "model_family": "statistical",
+      "platform": "mac",
+      "mean_rmsle": 0.55617,
+      "std_rmsle": 0.06117,
+      "mean_promo_wape": 0.26275,
+      "mean_normal_rmsle": 0.60027,
+      "mean_promo_rmsle": 0.49486,
+      "mean_wape": 0.26633,
+      "mean_bias": 0.10046,
+      "total_runtime_seconds": 23.609,
+      "n_folds": 6
+    },
+    {
+      "model": "seasonal_naive",
+      "model_family": "baseline",
+      "platform": "mac",
+      "mean_rmsle": 0.59115,
+      "std_rmsle": 0.07446,
+      "mean_promo_wape": 0.18862,
+      "mean_normal_rmsle": 0.67088,
+      "mean_promo_rmsle": 0.47782,
+      "mean_wape": 0.19134,
+      "mean_bias": 0.0656,
+      "total_runtime_seconds": 0.893,
+      "n_folds": 6
+    },
+    {
+      "model": "mstl",
+      "model_family": "statistical",
+      "platform": "mac",
+      "mean_rmsle": 0.60723,
+      "std_rmsle": 0.08762,
+      "mean_promo_wape": 0.44282,
+      "mean_normal_rmsle": 0.60658,
+      "mean_promo_rmsle": 0.6037,
+      "mean_wape": 0.43947,
+      "mean_bias": 0.14028,
+      "total_runtime_seconds": 246.186,
+      "n_folds": 6
+    },
+    {
+      "model": "naive",
+      "model_family": "baseline",
+      "platform": "mac",
+      "mean_rmsle": 0.69462,
+      "std_rmsle": 0.0468,
+      "mean_promo_wape": 0.51871,
+      "mean_normal_rmsle": 0.74827,
+      "mean_promo_rmsle": 0.6257,
+      "mean_wape": 0.51837,
+      "mean_bias": 0.43711,
+      "total_runtime_seconds": 1.144,
+      "n_folds": 6
+    }
+  ],
+  "subsets": [
+    {
+      "subset": "all",
+      "model": "adida",
+      "rmsle": 0.55617,
+      "wape": 0.26633,
+      "bias": 0.10046,
+      "n": 171072
+    },
+    {
+      "subset": "all",
+      "model": "auto_arima",
+      "rmsle": 0.5047,
+      "wape": 0.22978,
+      "bias": -0.06329,
+      "n": 171072
+    },
+    {
+      "subset": "all",
+      "model": "auto_ets",
+      "rmsle": 0.49691,
+      "wape": 0.26045,
+      "bias": 0.08761,
+      "n": 171072
+    },
+    {
+      "subset": "all",
+      "model": "auto_theta",
+      "rmsle": 0.50552,
+      "wape": 0.18004,
+      "bias": 0.04137,
+      "n": 171072
+    },
+    {
+      "subset": "all",
+      "model": "lightgbm",
+      "rmsle": 0.43382,
+      "wape": 0.14476,
+      "bias": -0.00844,
+      "n": 171072
+    },
+    {
+      "subset": "all",
+      "model": "moving_average_28",
+      "rmsle": 0.55135,
+      "wape": 0.24734,
+      "bias": 0.05899,
+      "n": 171072
+    },
+    {
+      "subset": "all",
+      "model": "mstl",
+      "rmsle": 0.60723,
+      "wape": 0.43947,
+      "bias": 0.14028,
+      "n": 171072
+    },
+    {
+      "subset": "all",
+      "model": "naive",
+      "rmsle": 0.69462,
+      "wape": 0.51837,
+      "bias": 0.43711,
+      "n": 171072
+    },
+    {
+      "subset": "all",
+      "model": "ridge",
+      "rmsle": 0.51608,
+      "wape": 0.23982,
+      "bias": 0.07279,
+      "n": 171072
+    },
+    {
+      "subset": "all",
+      "model": "seasonal_naive",
+      "rmsle": 0.59115,
+      "wape": 0.19134,
+      "bias": 0.0656,
+      "n": 171072
+    },
+    {
+      "subset": "all",
+      "model": "xgboost",
+      "rmsle": 0.42874,
+      "wape": 0.13836,
+      "bias": -0.0147,
+      "n": 171072
+    },
+    {
+      "subset": "all_zero_last_year",
+      "model": "adida",
+      "rmsle": 0.30249,
+      "wape": 1.00001,
+      "bias": -0.99999,
+      "n": 8448
+    },
+    {
+      "subset": "all_zero_last_year",
+      "model": "auto_arima",
+      "rmsle": 0.2981,
+      "wape": 1.0,
+      "bias": -1.0,
+      "n": 8448
+    },
+    {
+      "subset": "all_zero_last_year",
+      "model": "auto_ets",
+      "rmsle": 0.29995,
+      "wape": 1.0,
+      "bias": -1.0,
+      "n": 8448
+    },
+    {
+      "subset": "all_zero_last_year",
+      "model": "auto_theta",
+      "rmsle": 0.29922,
+      "wape": 1.0,
+      "bias": -1.0,
+      "n": 8448
+    },
+    {
+      "subset": "all_zero_last_year",
+      "model": "lightgbm",
+      "rmsle": 0.2615,
+      "wape": 0.95603,
+      "bias": -0.95153,
+      "n": 8448
+    },
+    {
+      "subset": "all_zero_last_year",
+      "model": "moving_average_28",
+      "rmsle": 0.2981,
+      "wape": 1.0,
+      "bias": -1.0,
+      "n": 8448
+    },
+    {
+      "subset": "all_zero_last_year",
+      "model": "mstl",
+      "rmsle": 0.33541,
+      "wape": 1.00002,
+      "bias": -0.99998,
+      "n": 8448
+    },
+    {
+      "subset": "all_zero_last_year",
+      "model": "naive",
+      "rmsle": 0.2981,
+      "wape": 1.0,
+      "bias": -1.0,
+      "n": 8448
+    },
+    {
+      "subset": "all_zero_last_year",
+      "model": "ridge",
+      "rmsle": 0.34027,
+      "wape": 1.00008,
+      "bias": -0.99871,
+      "n": 8448
+    },
+    {
+      "subset": "all_zero_last_year",
+      "model": "seasonal_naive",
+      "rmsle": 0.2981,
+      "wape": 1.0,
+      "bias": -1.0,
+      "n": 8448
+    },
+    {
+      "subset": "all_zero_last_year",
+      "model": "xgboost",
+      "rmsle": 0.18581,
+      "wape": 0.91422,
+      "bias": -0.9106,
+      "n": 8448
+    },
+    {
+      "subset": "intermittent_or_lumpy",
+      "model": "adida",
+      "rmsle": 0.64722,
+      "wape": 0.42274,
+      "bias": -0.01736,
+      "n": 31696
+    },
+    {
+      "subset": "intermittent_or_lumpy",
+      "model": "auto_arima",
+      "rmsle": 0.55762,
+      "wape": 0.44937,
+      "bias": 0.26985,
+      "n": 31696
+    },
+    {
+      "subset": "intermittent_or_lumpy",
+      "model": "auto_ets",
+      "rmsle": 0.54643,
+      "wape": 0.37799,
+      "bias": 0.28179,
+      "n": 31696
+    },
+    {
+      "subset": "intermittent_or_lumpy",
+      "model": "auto_theta",
+      "rmsle": 0.54905,
+      "wape": 0.29794,
+      "bias": 0.20217,
+      "n": 31696
+    },
+    {
+      "subset": "intermittent_or_lumpy",
+      "model": "lightgbm",
+      "rmsle": 0.50263,
+      "wape": 0.1801,
+      "bias": 0.01214,
+      "n": 31696
+    },
+    {
+      "subset": "intermittent_or_lumpy",
+      "model": "moving_average_28",
+      "rmsle": 0.59712,
+      "wape": 0.28998,
+      "bias": 0.02365,
+      "n": 31696
+    },
+    {
+      "subset": "intermittent_or_lumpy",
+      "model": "mstl",
+      "rmsle": 0.61147,
+      "wape": 0.56597,
+      "bias": -0.5344,
+      "n": 31696
+    },
+    {
+      "subset": "intermittent_or_lumpy",
+      "model": "naive",
+      "rmsle": 0.743,
+      "wape": 0.65569,
+      "bias": 0.58024,
+      "n": 31696
+    },
+    {
+      "subset": "intermittent_or_lumpy",
+      "model": "ridge",
+      "rmsle": 0.55922,
+      "wape": 0.28255,
+      "bias": -0.00934,
+      "n": 31696
+    },
+    {
+      "subset": "intermittent_or_lumpy",
+      "model": "seasonal_naive",
+      "rmsle": 0.689,
+      "wape": 0.22442,
+      "bias": 0.1062,
+      "n": 31696
+    },
+    {
+      "subset": "intermittent_or_lumpy",
+      "model": "xgboost",
+      "rmsle": 0.49426,
+      "wape": 0.17182,
+      "bias": 0.02019,
+      "n": 31696
+    },
+    {
+      "subset": "normal_days",
+      "model": "adida",
+      "rmsle": 0.60027,
+      "wape": 0.32787,
+      "bias": 0.15991,
+      "n": 91780
+    },
+    {
+      "subset": "normal_days",
+      "model": "auto_arima",
+      "rmsle": 0.54251,
+      "wape": 0.26448,
+      "bias": 0.00068,
+      "n": 91780
+    },
+    {
+      "subset": "normal_days",
+      "model": "auto_ets",
+      "rmsle": 0.5317,
+      "wape": 0.25094,
+      "bias": 0.04119,
+      "n": 91780
+    },
+    {
+      "subset": "normal_days",
+      "model": "auto_theta",
+      "rmsle": 0.53318,
+      "wape": 0.224,
+      "bias": 0.04713,
+      "n": 91780
+    },
+    {
+      "subset": "normal_days",
+      "model": "lightgbm",
+      "rmsle": 0.50882,
+      "wape": 0.19015,
+      "bias": -0.04641,
+      "n": 91780
+    },
+    {
+      "subset": "normal_days",
+      "model": "moving_average_28",
+      "rmsle": 0.5936,
+      "wape": 0.3128,
+      "bias": 0.12652,
+      "n": 91780
+    },
+    {
+      "subset": "normal_days",
+      "model": "mstl",
+      "rmsle": 0.60658,
+      "wape": 0.37116,
+      "bias": 0.06225,
+      "n": 91780
+    },
+    {
+      "subset": "normal_days",
+      "model": "naive",
+      "rmsle": 0.74827,
+      "wape": 0.51848,
+      "bias": 0.38107,
+      "n": 91780
+    },
+    {
+      "subset": "normal_days",
+      "model": "ridge",
+      "rmsle": 0.55154,
+      "wape": 0.25351,
+      "bias": -0.14121,
+      "n": 91780
+    },
+    {
+      "subset": "normal_days",
+      "model": "seasonal_naive",
+      "rmsle": 0.67088,
+      "wape": 0.24853,
+      "bias": 0.05558,
+      "n": 91780
+    },
+    {
+      "subset": "normal_days",
+      "model": "xgboost",
+      "rmsle": 0.50742,
+      "wape": 0.18631,
+      "bias": -0.04207,
+      "n": 91780
+    },
+    {
+      "subset": "open_stores_only",
+      "model": "adida",
+      "rmsle": 0.53296,
+      "wape": 0.26482,
+      "bias": 0.10279,
+      "n": 168960
+    },
+    {
+      "subset": "open_stores_only",
+      "model": "auto_arima",
+      "rmsle": 0.47978,
+      "wape": 0.22816,
+      "bias": -0.06132,
+      "n": 168960
+    },
+    {
+      "subset": "open_stores_only",
+      "model": "auto_ets",
+      "rmsle": 0.4711,
+      "wape": 0.25877,
+      "bias": 0.08976,
+      "n": 168960
+    },
+    {
+      "subset": "open_stores_only",
+      "model": "auto_theta",
+      "rmsle": 0.48094,
+      "wape": 0.17837,
+      "bias": 0.0436,
+      "n": 168960
+    },
+    {
+      "subset": "open_stores_only",
+      "model": "lightgbm",
+      "rmsle": 0.42477,
+      "wape": 0.1431,
+      "bias": -0.00643,
+      "n": 168960
+    },
+    {
+      "subset": "open_stores_only",
+      "model": "moving_average_28",
+      "rmsle": 0.5275,
+      "wape": 0.24579,
+      "bias": 0.06124,
+      "n": 168960
+    },
+    {
+      "subset": "open_stores_only",
+      "model": "mstl",
+      "rmsle": 0.58624,
+      "wape": 0.43801,
+      "bias": 0.14229,
+      "n": 168960
+    },
+    {
+      "subset": "open_stores_only",
+      "model": "naive",
+      "rmsle": 0.67783,
+      "wape": 0.51728,
+      "bias": 0.43995,
+      "n": 168960
+    },
+    {
+      "subset": "open_stores_only",
+      "model": "ridge",
+      "rmsle": 0.495,
+      "wape": 0.23822,
+      "bias": 0.07512,
+      "n": 168960
+    },
+    {
+      "subset": "open_stores_only",
+      "model": "seasonal_naive",
+      "rmsle": 0.57134,
+      "wape": 0.18969,
+      "bias": 0.06782,
+      "n": 168960
+    },
+    {
+      "subset": "open_stores_only",
+      "model": "xgboost",
+      "rmsle": 0.42131,
+      "wape": 0.13678,
+      "bias": -0.01277,
+      "n": 168960
+    },
+    {
+      "subset": "promo_days",
+      "model": "adida",
+      "rmsle": 0.49486,
+      "wape": 0.26275,
+      "bias": 0.09584,
+      "n": 79292
+    },
+    {
+      "subset": "promo_days",
+      "model": "auto_arima",
+      "rmsle": 0.4528,
+      "wape": 0.22802,
+      "bias": -0.06811,
+      "n": 79292
+    },
+    {
+      "subset": "promo_days",
+      "model": "auto_ets",
+      "rmsle": 0.44727,
+      "wape": 0.25973,
+      "bias": 0.08782,
+      "n": 79292
+    },
+    {
+      "subset": "promo_days",
+      "model": "auto_theta",
+      "rmsle": 0.46841,
+      "wape": 0.1776,
+      "bias": 0.04045,
+      "n": 79292
+    },
+    {
+      "subset": "promo_days",
+      "model": "lightgbm",
+      "rmsle": 0.32701,
+      "wape": 0.14251,
+      "bias": -0.00688,
+      "n": 79292
+    },
+    {
+      "subset": "promo_days",
+      "model": "moving_average_28",
+      "rmsle": 0.49255,
+      "wape": 0.2436,
+      "bias": 0.05356,
+      "n": 79292
+    },
+    {
+      "subset": "promo_days",
+      "model": "mstl",
+      "rmsle": 0.6037,
+      "wape": 0.44282,
+      "bias": 0.14393,
+      "n": 79292
+    },
+    {
+      "subset": "promo_days",
+      "model": "naive",
+      "rmsle": 0.6257,
+      "wape": 0.51871,
+      "bias": 0.43997,
+      "n": 79292
+    },
+    {
+      "subset": "promo_days",
+      "model": "ridge",
+      "rmsle": 0.46785,
+      "wape": 0.23827,
+      "bias": 0.08601,
+      "n": 79292
+    },
+    {
+      "subset": "promo_days",
+      "model": "seasonal_naive",
+      "rmsle": 0.47782,
+      "wape": 0.18862,
+      "bias": 0.06577,
+      "n": 79292
+    },
+    {
+      "subset": "promo_days",
+      "model": "xgboost",
+      "rmsle": 0.31503,
+      "wape": 0.13608,
+      "bias": -0.01389,
+      "n": 79292
+    },
+    {
+      "subset": "smooth_or_erratic",
+      "model": "adida",
+      "rmsle": 0.51013,
+      "wape": 0.26015,
+      "bias": 0.10864,
+      "n": 130928
+    },
+    {
+      "subset": "smooth_or_erratic",
+      "model": "auto_arima",
+      "rmsle": 0.46916,
+      "wape": 0.22228,
+      "bias": -0.07006,
+      "n": 130928
+    },
+    {
+      "subset": "smooth_or_erratic",
+      "model": "auto_ets",
+      "rmsle": 0.46,
+      "wape": 0.25485,
+      "bias": 0.08417,
+      "n": 130928
+    },
+    {
+      "subset": "smooth_or_erratic",
+      "model": "auto_theta",
+      "rmsle": 0.47342,
+      "wape": 0.17455,
+      "bias": 0.03893,
+      "n": 130928
+    },
+    {
+      "subset": "smooth_or_erratic",
+      "model": "lightgbm",
+      "rmsle": 0.4126,
+      "wape": 0.14238,
+      "bias": -0.00707,
+      "n": 130928
+    },
+    {
+      "subset": "smooth_or_erratic",
+      "model": "moving_average_28",
+      "rmsle": 0.51956,
+      "wape": 0.24492,
+      "bias": 0.06221,
+      "n": 130928
+    },
+    {
+      "subset": "smooth_or_erratic",
+      "model": "mstl",
+      "rmsle": 0.5911,
+      "wape": 0.43285,
+      "bias": 0.15657,
+      "n": 130928
+    },
+    {
+      "subset": "smooth_or_erratic",
+      "model": "naive",
+      "rmsle": 0.67692,
+      "wape": 0.51538,
+      "bias": 0.4379,
+      "n": 130928
+    },
+    {
+      "subset": "smooth_or_erratic",
+      "model": "ridge",
+      "rmsle": 0.48795,
+      "wape": 0.23706,
+      "bias": 0.07854,
+      "n": 130928
+    },
+    {
+      "subset": "smooth_or_erratic",
+      "model": "seasonal_naive",
+      "rmsle": 0.55249,
+      "wape": 0.18921,
+      "bias": 0.0671,
+      "n": 130928
+    },
+    {
+      "subset": "smooth_or_erratic",
+      "model": "xgboost",
+      "rmsle": 0.41119,
+      "wape": 0.13615,
+      "bias": -0.01357,
+      "n": 130928
+    }
+  ]
+}
