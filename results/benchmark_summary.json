@@ -26,7 +26,7 @@
     {
       "model": "ensemble",
       "model_family": "ensemble",
-      "platform": "mac",
+      "platform": "colab+mac",
       "mean_rmsle": 0.43008,
       "std_rmsle": 0.05148,
       "mean_promo_wape": 0.13452,
@@ -34,7 +34,7 @@
       "mean_promo_rmsle": 0.32079,
       "mean_wape": 0.13699,
       "mean_bias": -0.00502,
-      "total_runtime_seconds": 0.087,
+      "total_runtime_seconds": 624.568,
       "n_folds": 6
     },
     {
