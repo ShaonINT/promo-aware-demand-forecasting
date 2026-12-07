@@ -117,6 +117,33 @@ def family_table(points: pd.DataFrame) -> pd.DataFrame:
     return t.groupby(["family", "model"])["rmsle"].mean().unstack("model")
 
 
+def promo_within_series(points: pd.DataFrame) -> pd.DataFrame:
+    """Promotion vs normal days inside the same series and fold.
+
+    Pooled promotion-day scores mix in which series get promoted (busier ones,
+    whose log errors are smaller). Here each (series, fold) with both kinds of
+    day is compared with itself, then averaged per model.
+    """
+    p = points.assign(
+        sle=(np.log1p(points["yhat"]) - np.log1p(points["y"])) ** 2,
+        promo=points["onpromotion"] > 0,
+    )
+    g = p.groupby(["model", "fold", "unique_id", "promo"])["sle"].mean().unstack("promo").dropna()
+    g.columns = ["normal", "promo"]
+    g = np.sqrt(g)
+    return (
+        g.groupby("model")
+        .agg(
+            n_series_folds=("normal", "size"),
+            normal_rmsle_within=("normal", "mean"),
+            promo_rmsle_within=("promo", "mean"),
+        )
+        .assign(share_promo_worse=(g["promo"] > g["normal"]).groupby("model").mean())
+        .sort_values("promo_rmsle_within")
+        .reset_index()
+    )
+
+
 def _fig_leaderboard(board: pd.DataFrame, runs: pd.DataFrame, out: Path) -> None:
     b = board.sort_values("mean_rmsle", ascending=False)
     fig, ax = plt.subplots(figsize=(8, 0.42 * len(b) + 1.2))
@@ -217,6 +244,7 @@ def build(paths: Paths | None = None) -> dict:
     runs.to_csv(tables / "runs_selection.csv", index=False)
     subsets.to_csv(tables / "subsets_selection.csv", index=False)
     fam.to_csv(tables / "family_rmsle_selection.csv")
+    promo_within_series(points).to_csv(tables / "promo_within_series_selection.csv", index=False)
 
     order = board["model"].tolist()
     _fig_leaderboard(board, runs, paths.figures / "leaderboard_selection.png")

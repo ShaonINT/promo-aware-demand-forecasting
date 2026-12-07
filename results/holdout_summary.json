@@ -1,0 +1,63 @@
+{
+  "folds": [
+    7,
+    8
+  ],
+  "table": [
+    {
+      "model": "xgboost",
+      "platform": "mac",
+      "n_folds": 2,
+      "mean_rmsle": 0.38393,
+      "mean_wape": 0.12884,
+      "mean_normal_rmsle": 0.43748,
+      "mean_promo_rmsle": 0.29972,
+      "mean_promo_wape": 0.12726,
+      "mean_bias": 0.02736
+    },
+    {
+      "model": "ensemble",
+      "platform": "colab+mac",
+      "n_folds": 2,
+      "mean_rmsle": 0.38715,
+      "mean_wape": 0.12849,
+      "mean_normal_rmsle": 0.43958,
+      "mean_promo_rmsle": 0.30482,
+      "mean_promo_wape": 0.12673,
+      "mean_bias": 0.02604
+    },
+    {
+      "model": "lightgbm",
+      "platform": "mac",
+      "n_folds": 2,
+      "mean_rmsle": 0.38833,
+      "mean_wape": 0.13305,
+      "mean_normal_rmsle": 0.44045,
+      "mean_promo_rmsle": 0.3068,
+      "mean_promo_wape": 0.13134,
+      "mean_bias": 0.02888
+    },
+    {
+      "model": "tft",
+      "platform": "colab",
+      "n_folds": 2,
+      "mean_rmsle": 0.4346,
+      "mean_wape": 0.14898,
+      "mean_normal_rmsle": 0.46487,
+      "mean_promo_rmsle": 0.38676,
+      "mean_promo_wape": 0.14751,
+      "mean_bias": 0.02188
+    },
+    {
+      "model": "seasonal_naive",
+      "platform": "mac",
+      "n_folds": 2,
+      "mean_rmsle": 0.56832,
+      "mean_wape": 0.19714,
+      "mean_normal_rmsle": 0.60007,
+      "mean_promo_rmsle": 0.51698,
+      "mean_promo_wape": 0.19543,
+      "mean_bias": 0.00747
+    }
+  ]
+}
