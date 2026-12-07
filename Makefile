@@ -1,6 +1,6 @@
 PF := uv run promo-forecast
 
-.PHONY: all setup download validate panel benchmark test lint
+.PHONY: all setup download validate panel benchmark test lint notebook colab-bundle
 
 ## Full local pipeline from raw data (later phases add select, holdout, calibrate, export)
 all: download validate panel benchmark
@@ -26,3 +26,12 @@ test:
 lint:
 	uv run ruff check .
 	uv run ruff format --check .
+
+## Colab: rebuild the notebook, and zip the source (no data) for upload
+notebook:
+	uv run python scripts/build_colab_notebook.py
+
+colab-bundle:
+	mkdir -p dist
+	git archive --format=zip --add-virtual-file=COMMIT:$$(git rev-parse --short HEAD) -o dist/promo-forecast-src.zip HEAD
+	@echo "Upload dist/promo-forecast-src.zip in the Colab notebook"
