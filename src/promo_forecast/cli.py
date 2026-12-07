@@ -74,6 +74,30 @@ def cmd_benchmark(args: argparse.Namespace) -> None:
         run_model(model, panel, folds, paths.results, oil=oil, overwrite=args.overwrite)
 
 
+def cmd_ensemble(args: argparse.Namespace) -> None:
+    """Average the top 3 models on the selection folds (needs Colab results copied in)."""
+    from promo_forecast.data.panel import load_panel
+    from promo_forecast.folds import make_folds, select_folds
+    from promo_forecast.harness import run_model
+    from promo_forecast.models.ensemble import Ensemble, top_members
+
+    paths = Paths()
+    panel = load_panel(paths)
+    members = args.members or top_members(paths.results, k=3)
+    print(f"Ensemble members: {members}")
+    folds = select_folds(make_folds(panel["ds"].max()), config.SELECTION_FOLDS)
+    ens = Ensemble(members, paths.results, panel["ds"].max())
+    run_model(ens, panel, folds, paths.results, overwrite=True)
+
+
+def cmd_report(args: argparse.Namespace) -> None:
+    """Write benchmark tables and figures from saved results."""
+    from promo_forecast import report
+
+    s = report.build()
+    print(f"Report: {s['n_models']} models; tables in results/tables, figures in results/figures")
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="promo-forecast")
     sub = parser.add_subparsers(dest="stage", required=True)
@@ -87,6 +111,10 @@ def main(argv: list[str] | None = None) -> None:
     b.add_argument("--models", nargs="*", default=None, help="model names (default: all Mac)")
     b.add_argument("--overwrite", action="store_true")
     b.set_defaults(func=cmd_benchmark)
+    e = sub.add_parser("ensemble", help=cmd_ensemble.__doc__)
+    e.add_argument("--members", nargs="*", default=None)
+    e.set_defaults(func=cmd_ensemble)
+    sub.add_parser("report", help=cmd_report.__doc__).set_defaults(func=cmd_report)
     args = parser.parse_args(argv)
     args.func(args)
 
