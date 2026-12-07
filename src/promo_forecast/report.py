@@ -315,3 +315,28 @@ def build_holdout(paths: Paths | None = None) -> dict:
     summary = {"folds": list(config.HOLDOUT_FOLDS), "table": t.round(5).to_dict("records")}
     (paths.results / "holdout_summary.json").write_text(json.dumps(summary, indent=2))
     return summary
+
+
+def fig_conformal(ev: pd.DataFrame, out: Path) -> None:
+    """Holdout coverage by day type for pooled vs promotion-aware intervals."""
+    days = ["normal", "promo"]
+    fig, axes = plt.subplots(1, 2, figsize=(9, 3.6), sharey=False)
+    colors = {"pooled": "#9aa0a6", "promo_aware": "#4c78a8"}
+    for ax, lv in zip(axes, sorted(ev["level"].unique()), strict=True):
+        sub = ev[(ev["level"] == lv) & ev["day"].isin(days)]
+        x = np.arange(len(days))
+        for i, m in enumerate(["pooled", "promo_aware"]):
+            vals = sub[sub["method"] == m].set_index("day").loc[days, "coverage"]
+            ax.bar(x + (i - 0.5) * 0.38, vals, 0.38, color=colors[m], label=m.replace("_", "-"))
+            for xi, v in zip(x, vals, strict=True):
+                ax.text(xi + (i - 0.5) * 0.38, v + 0.005, f"{v:.0%}", ha="center", fontsize=8)
+        ax.axhline(lv, color="#e45756", lw=1, ls="--")
+        ax.set_xticks(x, ["Normal days", "Promotion days"])
+        ax.set_ylim(lv - 0.15, min(1.0, lv + 0.1))
+        ax.set_title(f"{lv:.0%} intervals (dashed: target)")
+        ax.spines[["top", "right"]].set_visible(False)
+    axes[0].set_ylabel("Holdout coverage, folds 7-8")
+    axes[0].legend(fontsize=8, frameon=False, loc="lower left")
+    fig.tight_layout()
+    fig.savefig(out, dpi=150)
+    plt.close(fig)

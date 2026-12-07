@@ -124,6 +124,18 @@ def cmd_holdout(args: argparse.Namespace) -> None:
         print(f"Holdout complete: {len(s['table'])} models; see results/tables/holdout.csv")
 
 
+def cmd_calibrate(args: argparse.Namespace) -> None:
+    """Conformal intervals for the chosen model: calibrate on folds 1-6, test on 7-8."""
+    import pandas as pd
+
+    from promo_forecast import conformal
+
+    out = conformal.run()
+    ev = pd.DataFrame(out["holdout"])
+    print(f"Conformal intervals for {out['model']}; holdout coverage:")
+    print(ev.pivot_table(index=["method", "level"], columns="day", values="coverage").round(3))
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="promo-forecast")
     sub = parser.add_subparsers(dest="stage", required=True)
@@ -145,6 +157,7 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--force", action="store_true", help="rewrite only if no holdout exists")
     s.set_defaults(func=cmd_select)
     sub.add_parser("holdout", help=cmd_holdout.__doc__).set_defaults(func=cmd_holdout)
+    sub.add_parser("calibrate", help=cmd_calibrate.__doc__).set_defaults(func=cmd_calibrate)
     args = parser.parse_args(argv)
     args.func(args)
 
