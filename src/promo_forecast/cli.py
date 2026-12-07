@@ -98,6 +98,32 @@ def cmd_report(args: argparse.Namespace) -> None:
     print(f"Report: {s['n_models']} models; tables in results/tables, figures in results/figures")
 
 
+def cmd_select(args: argparse.Namespace) -> None:
+    """Apply the selection rule to folds 1-6 and lock it in results/selection.json."""
+    from promo_forecast import stages
+
+    out = stages.select(force=args.force)
+    fn = out["significance"]["friedman_nemenyi"]
+    print(f"Chosen: {out['chosen']} (runner-up {out['runner_up']}); tie group {out['tie_group']}")
+    print(f"Holdout models: {out['holdout_models']}")
+    print(
+        f"Friedman p={fn['friedman_p']:.3g} over {fn['n_blocks']} blocks; "
+        f"Nemenyi CD={fn['critical_difference']:.3f}"
+    )
+
+
+def cmd_holdout(args: argparse.Namespace) -> None:
+    """Run the models selection.json names on the locked holdout folds 7-8."""
+    from promo_forecast import report, stages
+
+    pending = stages.run_holdout()
+    if pending:
+        print(f"Still to run (Colab notebook, STAGE='holdout'): {pending}")
+    else:
+        s = report.build_holdout()
+        print(f"Holdout complete: {len(s['table'])} models; see results/tables/holdout.csv")
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="promo-forecast")
     sub = parser.add_subparsers(dest="stage", required=True)
@@ -115,6 +141,10 @@ def main(argv: list[str] | None = None) -> None:
     e.add_argument("--members", nargs="*", default=None)
     e.set_defaults(func=cmd_ensemble)
     sub.add_parser("report", help=cmd_report.__doc__).set_defaults(func=cmd_report)
+    s = sub.add_parser("select", help=cmd_select.__doc__)
+    s.add_argument("--force", action="store_true", help="rewrite only if no holdout exists")
+    s.set_defaults(func=cmd_select)
+    sub.add_parser("holdout", help=cmd_holdout.__doc__).set_defaults(func=cmd_holdout)
     args = parser.parse_args(argv)
     args.func(args)
 

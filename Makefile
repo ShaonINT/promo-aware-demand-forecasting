@@ -1,6 +1,6 @@
 PF := uv run promo-forecast
 
-.PHONY: all setup download validate panel benchmark test lint notebook colab-bundle data-bundle
+.PHONY: all setup download validate panel benchmark ensemble report select holdout test lint notebook colab-bundle data-bundle
 
 ## Full local pipeline from raw data (later phases add select, holdout, calibrate, export)
 all: download validate panel benchmark
@@ -19,6 +19,19 @@ panel:
 
 benchmark:
 	$(PF) benchmark
+
+ensemble:
+	$(PF) ensemble
+
+report:
+	$(PF) report
+
+## Lock the model choice (folds 1-6 only), then score it on holdout folds 7-8
+select:
+	$(PF) select
+
+holdout:
+	$(PF) holdout
 
 test:
 	uv run pytest

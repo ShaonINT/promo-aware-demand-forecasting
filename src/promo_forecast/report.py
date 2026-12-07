@@ -236,3 +236,54 @@ def build(paths: Paths | None = None) -> dict:
         json.dumps(summary, indent=2, default=str)
     )
     return summary
+
+
+def fig_critical_difference(avg_rank: dict, cd: float, out: Path) -> None:
+    """Average ranks with the Nemenyi critical difference drawn as a bar."""
+    items = sorted(avg_rank.items(), key=lambda kv: kv[1])
+    fig, ax = plt.subplots(figsize=(8, 0.36 * len(items) + 1.4))
+    y = np.arange(len(items))[::-1]
+    ranks = [r for _, r in items]
+    ax.scatter(ranks, y, color="#4c78a8", zorder=3)
+    best = ranks[0]
+    ax.axvspan(best, best + cd, color="#e45756", alpha=0.12, lw=0)
+    ax.set_yticks(y, [m for m, _ in items])
+    for yi, r in zip(y, ranks, strict=True):
+        ax.text(r + 0.12, yi, f"{r:.2f}", va="center", fontsize=8)
+    ax.set_xlabel(
+        f"Average rank over (fold, family) blocks, 1 = best. Shaded: within the "
+        f"Nemenyi critical difference ({cd:.2f}) of the best."
+    )
+    ax.set_title("Friedman ranks on the selection folds")
+    ax.spines[["top", "right"]].set_visible(False)
+    fig.tight_layout()
+    fig.savefig(out, dpi=150)
+    plt.close(fig)
+
+
+def build_holdout(paths: Paths | None = None) -> dict:
+    """Holdout (folds 7-8) table: overall, normal and promotion-day accuracy."""
+    paths = paths or Paths()
+    runs = runs_frame(load_runs(paths.results, "holdout"))
+    t = (
+        runs.groupby("model")
+        .agg(
+            platform=("platform", "first"),
+            n_folds=("fold", "nunique"),
+            mean_rmsle=("overall_rmsle", "mean"),
+            mean_wape=("overall_wape", "mean"),
+            mean_normal_rmsle=("normal_rmsle", "mean"),
+            mean_promo_rmsle=("promo_rmsle", "mean"),
+            mean_promo_wape=("promo_wape", "mean"),
+            mean_bias=("overall_bias", "mean"),
+        )
+        .sort_values("mean_rmsle")
+        .reset_index()
+    )
+    tables = paths.results / "tables"
+    tables.mkdir(parents=True, exist_ok=True)
+    t.to_csv(tables / "holdout.csv", index=False)
+    runs.to_csv(tables / "runs_holdout.csv", index=False)
+    summary = {"folds": list(config.HOLDOUT_FOLDS), "table": t.round(5).to_dict("records")}
+    (paths.results / "holdout_summary.json").write_text(json.dumps(summary, indent=2))
+    return summary

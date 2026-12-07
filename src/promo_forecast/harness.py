@@ -95,6 +95,18 @@ def validate_forecast(preds: pd.DataFrame, future: pd.DataFrame) -> pd.DataFrame
     return merged
 
 
+def _provenance_fields(model: ForecastModel, fold: Fold, runtime: float, env: dict) -> dict:
+    """Overrides for models built from other runs (see ``ForecastModel.provenance``)."""
+    prov = model.provenance(fold.number, fold.role)
+    if not prov:
+        return {}
+    return {
+        "own_runtime_seconds": round(runtime, 3),
+        "runtime_seconds": round(runtime + prov["upstream_runtime_seconds"], 3),
+        "environment": {**env, "platform": prov["platform"], "run_platform": env["platform"]},
+    }
+
+
 def run_model(
     model: ForecastModel,
     panel: pd.DataFrame,
@@ -151,6 +163,7 @@ def run_model(
             "runtime_seconds": round(runtime, 3),
             "n_negative_clipped": n_negative,
             "environment": env,
+            **_provenance_fields(model, fold, runtime, env),
             "predictions_file": str(pred_path.relative_to(results_dir)),
             "metrics": score_strata(scored),
         }

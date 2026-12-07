@@ -54,5 +54,14 @@ class ForecastModel(ABC):
         """Hyperparameters worth recording in the results file."""
         return {}
 
+    def provenance(self, fold: int, role: str) -> dict | None:
+        """Extra cost and platform for models built from other models' runs.
+
+        Return ``{"platform": str, "upstream_runtime_seconds": float}`` to have
+        the harness add the upstream runtime to this run's runtime and record
+        the platform(s) the inputs came from. ``None`` for ordinary models.
+        """
+        return None
+
     def __repr__(self) -> str:
         return f"{type(self).__name__}(name={self.name!r})"

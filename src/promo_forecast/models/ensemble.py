@@ -8,6 +8,7 @@ optimistic; the locked holdout gives it a fair test.
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pandas as pd
@@ -41,6 +42,16 @@ class Ensemble(ForecastModel):
 
     def params(self):
         return {"members": self.members, "combination": "simple mean"}
+
+    def provenance(self, fold: int, role: str) -> dict:
+        """Members' total runtime and platforms: the real cost of this forecast."""
+        stage = "holdout" if role == "holdout" else "benchmark"
+        platforms, seconds = set(), 0.0
+        for m in self.members:
+            rec = json.loads((self.results_dir / stage / m / f"fold{fold}.json").read_text())
+            platforms.add(rec["environment"]["platform"])
+            seconds += rec["runtime_seconds"]
+        return {"platform": "+".join(sorted(platforms)), "upstream_runtime_seconds": seconds}
 
     def fit_predict(self, train, future, horizon, oil=None):
         fold = self.fold_by_cutoff[train["ds"].max()]
