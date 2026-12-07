@@ -136,6 +136,31 @@ def cmd_calibrate(args: argparse.Namespace) -> None:
     print(ev.pivot_table(index=["method", "level"], columns="day", values="coverage").round(3))
 
 
+def cmd_final(args: argparse.Namespace) -> None:
+    """Retrain the chosen model's Mac members on all data and forecast 16 days."""
+    from promo_forecast import final
+    from promo_forecast.models.registry import MAC_MODELS
+
+    paths = Paths()
+    names = args.models or final.final_members(paths)
+    for n in names:
+        if n in MAC_MODELS:
+            final.run_final(MAC_MODELS[n](), paths)
+        else:
+            print(f"{n}: run in Colab (notebook STAGE='final')")
+
+
+def cmd_export(args: argparse.Namespace) -> None:
+    """Write app/data from the final forecasts, history and saved results."""
+    from promo_forecast import final
+
+    meta = final.export()
+    print(
+        f"Exported {meta['n_series']} series, {meta['forecast_start']} to "
+        f"{meta['forecast_end']} ({meta['chosen_model']}) to app/data"
+    )
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="promo-forecast")
     sub = parser.add_subparsers(dest="stage", required=True)
@@ -158,6 +183,10 @@ def main(argv: list[str] | None = None) -> None:
     s.set_defaults(func=cmd_select)
     sub.add_parser("holdout", help=cmd_holdout.__doc__).set_defaults(func=cmd_holdout)
     sub.add_parser("calibrate", help=cmd_calibrate.__doc__).set_defaults(func=cmd_calibrate)
+    fi = sub.add_parser("final", help=cmd_final.__doc__)
+    fi.add_argument("--models", nargs="*", default=None)
+    fi.set_defaults(func=cmd_final)
+    sub.add_parser("export", help=cmd_export.__doc__).set_defaults(func=cmd_export)
     args = parser.parse_args(argv)
     args.func(args)
 

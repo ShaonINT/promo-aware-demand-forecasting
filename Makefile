@@ -1,6 +1,6 @@
 PF := uv run promo-forecast
 
-.PHONY: all setup download validate panel benchmark ensemble report select holdout calibrate test lint notebook colab-bundle data-bundle
+.PHONY: all setup download validate panel benchmark ensemble report select holdout calibrate final export test lint notebook colab-bundle data-bundle
 
 ## Full local pipeline from raw data (later phases add select, holdout, calibrate, export)
 all: download validate panel benchmark
@@ -36,6 +36,13 @@ holdout:
 ## Conformal 80%/95% intervals: calibrated on folds 1-6, checked on 7-8
 calibrate:
 	$(PF) calibrate
+
+## Retrain on all data, forecast the 16 test days, write app/data
+final:
+	$(PF) final
+
+export:
+	$(PF) export
 
 test:
 	uv run pytest
