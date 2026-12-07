@@ -23,6 +23,11 @@ dependencies = [
 [project.scripts]
 promo-forecast = "promo_forecast.cli:main"
 
+[project.optional-dependencies]
+tuning = [
+    "optuna==5.1.0",
+]
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"

@@ -161,6 +161,14 @@ def cmd_export(args: argparse.Namespace) -> None:
     )
 
 
+def cmd_tune(args: argparse.Namespace) -> None:
+    """Tuning addendum for LightGBM/XGBoost (needs: uv sync --extra tuning)."""
+    from promo_forecast import tuning
+
+    s = tuning.run(n_trials=args.trials)
+    print(f"Adopted: {s['adopted']}; details in results/tuning/")
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="promo-forecast")
     sub = parser.add_subparsers(dest="stage", required=True)
@@ -187,6 +195,9 @@ def main(argv: list[str] | None = None) -> None:
     fi.add_argument("--models", nargs="*", default=None)
     fi.set_defaults(func=cmd_final)
     sub.add_parser("export", help=cmd_export.__doc__).set_defaults(func=cmd_export)
+    tu = sub.add_parser("tune", help=cmd_tune.__doc__)
+    tu.add_argument("--trials", type=int, default=30)
+    tu.set_defaults(func=cmd_tune)
     args = parser.parse_args(argv)
     args.func(args)
 

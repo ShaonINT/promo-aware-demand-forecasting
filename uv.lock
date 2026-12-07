@@ -1405,6 +1405,11 @@ dependencies = [
     { name = "xgboost" },
 ]
 
+[package.optional-dependencies]
+tuning = [
+    { name = "optuna" },
+]
+
 [package.dev-dependencies]
 dev = [
     { name = "kaggle" },
@@ -1419,6 +1424,7 @@ requires-dist = [
     { name = "matplotlib", specifier = "==3.11.2" },
     { name = "mlforecast", specifier = "==1.1.0" },
     { name = "numpy", specifier = "==2.4.6" },
+    { name = "optuna", marker = "extra == 'tuning'", specifier = "==5.1.0" },
     { name = "pandas", specifier = "==2.3.3" },
     { name = "pyarrow", specifier = "==26.0.1" },
     { name = "scikit-learn", specifier = "==1.9.1" },
@@ -1427,6 +1433,7 @@ requires-dist = [
     { name = "utilsforecast", specifier = "==0.2.17" },
     { name = "xgboost", specifier = "==3.2.0" },
 ]
+provides-extras = ["tuning"]
 
 [package.metadata.requires-dev]
 dev = [
