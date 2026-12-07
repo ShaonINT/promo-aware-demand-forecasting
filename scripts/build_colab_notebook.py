@@ -35,6 +35,9 @@ own.
    (the competition CSVs, about 21 MB). You will upload both when asked.
    No Kaggle token is needed. (Optional: set `DATA = "kaggle"` and add a
    Colab secret `KAGGLE_API_TOKEN` to download inside Colab instead.)
+   If the upload button in a cell does not work for you, drag the files into
+   Colab's Files panel (into `/content`) before running; the cells look there
+   first.
 3. Run the cells in order. Results are checkpointed to Google Drive after
    every model and fold, so if the session drops, reconnect and run all cells
    again: finished (model, fold) pairs are skipped.
@@ -74,6 +77,9 @@ REPO_DIR = "/content/repo"
 if not os.path.exists(os.path.join(REPO_DIR, "pyproject.toml")):
     if SOURCE == "git":
         subprocess.run(["git", "clone", "--depth", "1", REPO_URL, REPO_DIR], check=True)
+    elif os.path.exists("/content/promo-forecast-src.zip"):  # dropped in the Files panel
+        with zipfile.ZipFile("/content/promo-forecast-src.zip") as z:
+            z.extractall(REPO_DIR)
     else:
         from google.colab import files
         uploaded = files.upload()
@@ -95,7 +101,7 @@ print(sorted(os.listdir(REPO_DIR)))"""
         "made on the Mac with `make data-bundle`."
     ),
     code(
-        """import os, subprocess, zipfile
+        """import glob, os, subprocess, zipfile
 os.environ["PF_ROOT"] = "/content/repo"
 os.chdir("/content/repo")
 RAW = "/content/repo/data/raw"
@@ -107,6 +113,15 @@ if not all(os.path.exists(os.path.join(RAW, f)) for f in NEEDED):
         from google.colab import userdata
         os.environ["KAGGLE_API_TOKEN"] = userdata.get("KAGGLE_API_TOKEN")  # never printed
         subprocess.run(["promo-forecast", "download"], check=True)
+    elif glob.glob("/content/favorita-raw-data.zip*"):  # dropped in the Files panel
+        parts = sorted(glob.glob("/content/favorita-raw-data.zip.part-*"))
+        name = "/content/favorita-raw-data.zip"
+        if parts:
+            with open(name, "wb") as out:
+                for n in parts:
+                    out.write(open(n, "rb").read())
+        with zipfile.ZipFile(name) as z:
+            z.extractall(RAW)
     else:
         from google.colab import files
         print("Upload favorita-raw-data.zip, or all of its .part-* files at once")
