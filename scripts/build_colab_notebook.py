@@ -109,9 +109,19 @@ if not all(os.path.exists(os.path.join(RAW, f)) for f in NEEDED):
         subprocess.run(["promo-forecast", "download"], check=True)
     else:
         from google.colab import files
-        print("Upload favorita-raw-data.zip")
+        print("Upload favorita-raw-data.zip, or all of its .part-* files at once")
         up = files.upload()
-        name = next(iter(up))
+        names = sorted(up)
+        if len(names) > 1 or ".part-" in names[0]:  # rejoin a split zip
+            with open("favorita-raw-data.zip", "wb") as out:
+                for n in names:
+                    out.write(up[n])
+            for n in names:
+                if os.path.exists(n) and n != "favorita-raw-data.zip":
+                    os.remove(n)
+            name = "favorita-raw-data.zip"
+        else:
+            name = names[0]
         with zipfile.ZipFile(name) as z:
             z.extractall(RAW)
         os.remove(name)

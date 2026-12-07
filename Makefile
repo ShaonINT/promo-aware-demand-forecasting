@@ -33,11 +33,13 @@ notebook:
 
 colab-bundle:
 	mkdir -p dist
-	git archive --format=zip --add-virtual-file=COMMIT:$$(git rev-parse --short HEAD) -o dist/promo-forecast-src.zip HEAD
+	git archive --format=zip --add-virtual-file=COMMIT:$$(git rev-parse --short HEAD) -o dist/promo-forecast-src.zip HEAD -- . ':!results'
 	@echo "Upload dist/promo-forecast-src.zip in the Colab notebook"
 
 ## Colab: zip the raw competition CSVs for a private upload (never committed)
 data-bundle:
 	mkdir -p dist
+	rm -f dist/favorita-raw-data.zip dist/favorita-raw-data.zip.part-*
 	cd data/raw && zip -q -j ../../dist/favorita-raw-data.zip train.csv test.csv stores.csv oil.csv holidays_events.csv transactions.csv
-	@echo "Upload dist/favorita-raw-data.zip in the Colab notebook"
+	cd dist && split -b 9m favorita-raw-data.zip favorita-raw-data.zip.part-
+	@echo "Upload dist/favorita-raw-data.zip (or all its .part-* files together) in the Colab notebook"
