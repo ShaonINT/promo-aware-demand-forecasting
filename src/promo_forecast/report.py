@@ -125,17 +125,21 @@ def _fig_leaderboard(board: pd.DataFrame, runs: pd.DataFrame, out: Path) -> None
     for i, m in enumerate(b["model"]):
         vals = runs.loc[runs["model"] == m, "overall_rmsle"]
         ax.plot([vals.min(), vals.max()], [i, i], color="#222", lw=1)
-        ax.text(
-            b["mean_rmsle"].iloc[i] + 0.005,
-            i,
-            f"{b['mean_rmsle'].iloc[i]:.3f}",
-            va="center",
-            fontsize=8,
-        )
+        ax.text(vals.max() + 0.006, i, f"{b['mean_rmsle'].iloc[i]:.3f}", va="center", fontsize=8)
     ax.set_xlabel("Mean RMSLE over selection folds 1-6 (line: fold range). Lower is better.")
     ax.set_title("Model leaderboard on the selection folds")
-    handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in FAMILY_COLORS.values()]
-    ax.legend(handles, FAMILY_COLORS.keys(), fontsize=7, loc="lower right")
+    present = [f for f in FAMILY_COLORS if f in set(b["model_family"])]
+    handles = [plt.Rectangle((0, 0), 1, 1, color=FAMILY_COLORS[f]) for f in present]
+    ax.legend(
+        handles,
+        present,
+        fontsize=7,
+        ncol=len(present),
+        frameon=False,
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.09),
+    )
+    ax.set_xlim(0, ax.get_xlim()[1] * 1.08)
     ax.spines[["top", "right"]].set_visible(False)
     fig.tight_layout()
     fig.savefig(out, dpi=150)
