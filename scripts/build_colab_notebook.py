@@ -146,8 +146,11 @@ subprocess.run(["promo-forecast", "panel"], check=True)"""
     ),
     md("## Run the models"),
     code(
-        """import json, shutil, time, warnings, logging
+        """import json, shutil, sys, time, warnings, logging
 from pathlib import Path
+# A fresh editable install is only on sys.path after a restart; add it now.
+if "/content/repo/src" not in sys.path:
+    sys.path.insert(0, "/content/repo/src")
 import pandas as pd
 warnings.filterwarnings("ignore")
 logging.getLogger("pytorch_lightning").setLevel(logging.WARNING)
