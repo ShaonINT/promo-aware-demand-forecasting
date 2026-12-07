@@ -6,11 +6,15 @@ from collections.abc import Callable
 
 from promo_forecast.models.base import ForecastModel
 from promo_forecast.models.baselines import MovingAverage, Naive, SeasonalNaive
+from promo_forecast.models.ml import ml_models
+from promo_forecast.models.statistical import statistical_models
 
 MAC_MODELS: dict[str, Callable[[], ForecastModel]] = {
     "naive": Naive,
     "seasonal_naive": SeasonalNaive,
     "moving_average_28": lambda: MovingAverage(28),
+    **statistical_models(),
+    **ml_models(),
 }
 
 
