@@ -5,7 +5,10 @@ addendum asks how much tuning would add, without touching the locked
 selection:
 
 1. **Search** on folds 1-4 only: Optuna TPE, fixed seed, ``N_TRIALS`` trials,
-   objective = mean RMSLE on open days.
+   objective = mean RMSLE on open days. Trials are saved to
+   ``results/tuning/optuna.db`` so an interrupted run resumes (a resumed
+   sampler is not bit-for-bit the same as an uninterrupted one; every trial
+   is kept in the database).
 2. **Inner check** on folds 5-6, which the search never sees. The rule was
    fixed before running: tuned settings are adopted only if their mean RMSLE
    on folds 5-6 beats the defaults.
@@ -110,7 +113,7 @@ def fold_scores(model: MLModel, panel, oil, folds) -> list[float]:
     return out
 
 
-def tune(kind: str, panel, oil, n_trials: int = N_TRIALS) -> dict:
+def tune(kind: str, panel, oil, n_trials: int = N_TRIALS, storage: str | None = None) -> dict:
     """Search on folds 1-4, then check tuned vs default on folds 5-6."""
     import optuna  # noqa: PLC0415  (optional dependency: uv sync --extra tuning)
 
@@ -119,8 +122,13 @@ def tune(kind: str, panel, oil, n_trials: int = N_TRIALS) -> dict:
     check = [folds[k] for k in CHECK_FOLDS]
 
     optuna.logging.set_verbosity(optuna.logging.WARNING)
+    # Trials are stored in SQLite, so an interrupted search resumes where it stopped.
     study = optuna.create_study(
-        direction="minimize", sampler=optuna.samplers.TPESampler(seed=config.SEED)
+        study_name=kind,
+        storage=storage,
+        load_if_exists=True,
+        direction="minimize",
+        sampler=optuna.samplers.TPESampler(seed=config.SEED),
     )
     default_search = float(
         np.mean(fold_scores(make_model(kind, DEFAULTS[kind]), panel, oil, search))
@@ -138,7 +146,9 @@ def tune(kind: str, panel, oil, n_trials: int = N_TRIALS) -> dict:
         )
         return score
 
-    study.optimize(objective, n_trials=n_trials)
+    finished = [t for t in study.trials if t.state == optuna.trial.TrialState.COMPLETE]
+    if len(finished) < n_trials:
+        study.optimize(objective, n_trials=n_trials - len(finished))
     best = study.best_params
     tuned_check = fold_scores(make_model(kind, best), panel, oil, check)
     default_check = fold_scores(make_model(kind, DEFAULTS[kind]), panel, oil, check)
@@ -156,7 +166,8 @@ def tune(kind: str, panel, oil, n_trials: int = N_TRIALS) -> dict:
         "check_rmsle_tuned": float(np.mean(tuned_check)),
         "adopted": adopted,
         "trials": [
-            {"number": t.number, "value": t.value, "params": t.params} for t in study.trials
+            {"number": t.number, "value": t.value, "params": t.params, "state": t.state.name}
+            for t in study.trials
         ],
     }
 
@@ -171,7 +182,7 @@ def run(paths: Paths | None = None, kinds=("lightgbm", "xgboost"), n_trials: int
 
     summary = {"created_at": datetime.now(UTC).isoformat(timespec="seconds"), "models": {}}
     for kind in kinds:
-        res = tune(kind, panel, oil, n_trials)
+        res = tune(kind, panel, oil, n_trials, storage=f"sqlite:///{out_dir / 'optuna.db'}")
         (out_dir / f"{kind}_study.json").write_text(json.dumps(res, indent=2))
         summary["models"][kind] = {k: v for k, v in res.items() if k != "trials"}
         print(
