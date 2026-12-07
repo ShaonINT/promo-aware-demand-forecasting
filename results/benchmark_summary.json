@@ -7,7 +7,7 @@
     5,
     6
   ],
-  "n_models": 11,
+  "n_models": 15,
   "leaderboard": [
     {
       "model": "xgboost",
@@ -24,6 +24,20 @@
       "n_folds": 6
     },
     {
+      "model": "ensemble",
+      "model_family": "ensemble",
+      "platform": "mac",
+      "mean_rmsle": 0.43008,
+      "std_rmsle": 0.05148,
+      "mean_promo_wape": 0.13452,
+      "mean_normal_rmsle": 0.50628,
+      "mean_promo_rmsle": 0.32079,
+      "mean_wape": 0.13699,
+      "mean_bias": -0.00502,
+      "total_runtime_seconds": 0.087,
+      "n_folds": 6
+    },
+    {
       "model": "lightgbm",
       "model_family": "ml",
       "platform": "mac",
@@ -35,6 +49,48 @@
       "mean_wape": 0.14476,
       "mean_bias": -0.00844,
       "total_runtime_seconds": 99.191,
+      "n_folds": 6
+    },
+    {
+      "model": "tft",
+      "model_family": "deep_learning",
+      "platform": "colab",
+      "mean_rmsle": 0.4782,
+      "std_rmsle": 0.06819,
+      "mean_promo_wape": 0.1577,
+      "mean_normal_rmsle": 0.53339,
+      "mean_promo_rmsle": 0.39935,
+      "mean_wape": 0.16009,
+      "mean_bias": 0.00807,
+      "total_runtime_seconds": 467.405,
+      "n_folds": 6
+    },
+    {
+      "model": "nhits",
+      "model_family": "deep_learning",
+      "platform": "colab",
+      "mean_rmsle": 0.4784,
+      "std_rmsle": 0.06955,
+      "mean_promo_wape": 0.17601,
+      "mean_normal_rmsle": 0.52873,
+      "mean_promo_rmsle": 0.40778,
+      "mean_wape": 0.1792,
+      "mean_bias": -0.00196,
+      "total_runtime_seconds": 167.24,
+      "n_folds": 6
+    },
+    {
+      "model": "chronos_bolt",
+      "model_family": "foundation",
+      "platform": "colab",
+      "mean_rmsle": 0.47887,
+      "std_rmsle": 0.08112,
+      "mean_promo_wape": 0.15647,
+      "mean_normal_rmsle": 0.53151,
+      "mean_promo_rmsle": 0.40225,
+      "mean_wape": 0.15988,
+      "mean_bias": 0.00677,
+      "total_runtime_seconds": 116.806,
       "n_folds": 6
     },
     {
@@ -199,6 +255,22 @@
     },
     {
       "subset": "all",
+      "model": "chronos_bolt",
+      "rmsle": 0.47887,
+      "wape": 0.15988,
+      "bias": 0.00677,
+      "n": 171072
+    },
+    {
+      "subset": "all",
+      "model": "ensemble",
+      "rmsle": 0.43008,
+      "wape": 0.13699,
+      "bias": -0.00502,
+      "n": 171072
+    },
+    {
+      "subset": "all",
       "model": "lightgbm",
       "rmsle": 0.43382,
       "wape": 0.14476,
@@ -231,6 +303,14 @@
     },
     {
       "subset": "all",
+      "model": "nhits",
+      "rmsle": 0.4784,
+      "wape": 0.1792,
+      "bias": -0.00196,
+      "n": 171072
+    },
+    {
+      "subset": "all",
       "model": "ridge",
       "rmsle": 0.51608,
       "wape": 0.23982,
@@ -243,6 +323,14 @@
       "rmsle": 0.59115,
       "wape": 0.19134,
       "bias": 0.0656,
+      "n": 171072
+    },
+    {
+      "subset": "all",
+      "model": "tft",
+      "rmsle": 0.4782,
+      "wape": 0.16009,
+      "bias": 0.00807,
       "n": 171072
     },
     {
@@ -287,6 +375,22 @@
     },
     {
       "subset": "all_zero_last_year",
+      "model": "chronos_bolt",
+      "rmsle": 0.29816,
+      "wape": 1.0,
+      "bias": -1.0,
+      "n": 8448
+    },
+    {
+      "subset": "all_zero_last_year",
+      "model": "ensemble",
+      "rmsle": 0.24714,
+      "wape": 0.95556,
+      "bias": -0.95394,
+      "n": 8448
+    },
+    {
+      "subset": "all_zero_last_year",
       "model": "lightgbm",
       "rmsle": 0.2615,
       "wape": 0.95603,
@@ -319,6 +423,14 @@
     },
     {
       "subset": "all_zero_last_year",
+      "model": "nhits",
+      "rmsle": 0.35952,
+      "wape": 1.00088,
+      "bias": -0.99845,
+      "n": 8448
+    },
+    {
+      "subset": "all_zero_last_year",
       "model": "ridge",
       "rmsle": 0.34027,
       "wape": 1.00008,
@@ -331,6 +443,14 @@
       "rmsle": 0.2981,
       "wape": 1.0,
       "bias": -1.0,
+      "n": 8448
+    },
+    {
+      "subset": "all_zero_last_year",
+      "model": "tft",
+      "rmsle": 0.41432,
+      "wape": 0.99991,
+      "bias": -0.99968,
       "n": 8448
     },
     {
@@ -375,6 +495,22 @@
     },
     {
       "subset": "intermittent_or_lumpy",
+      "model": "chronos_bolt",
+      "rmsle": 0.57154,
+      "wape": 0.22211,
+      "bias": -0.0086,
+      "n": 31696
+    },
+    {
+      "subset": "intermittent_or_lumpy",
+      "model": "ensemble",
+      "rmsle": 0.50234,
+      "wape": 0.19051,
+      "bias": 0.00525,
+      "n": 31696
+    },
+    {
+      "subset": "intermittent_or_lumpy",
       "model": "lightgbm",
       "rmsle": 0.50263,
       "wape": 0.1801,
@@ -407,6 +543,14 @@
     },
     {
       "subset": "intermittent_or_lumpy",
+      "model": "nhits",
+      "rmsle": 0.55361,
+      "wape": 0.3375,
+      "bias": 0.0165,
+      "n": 31696
+    },
+    {
+      "subset": "intermittent_or_lumpy",
       "model": "ridge",
       "rmsle": 0.55922,
       "wape": 0.28255,
@@ -419,6 +563,14 @@
       "rmsle": 0.689,
       "wape": 0.22442,
       "bias": 0.1062,
+      "n": 31696
+    },
+    {
+      "subset": "intermittent_or_lumpy",
+      "model": "tft",
+      "rmsle": 0.56153,
+      "wape": 0.28592,
+      "bias": -0.01656,
       "n": 31696
     },
     {
@@ -463,6 +615,22 @@
     },
     {
       "subset": "normal_days",
+      "model": "chronos_bolt",
+      "rmsle": 0.53151,
+      "wape": 0.216,
+      "bias": 0.0341,
+      "n": 91780
+    },
+    {
+      "subset": "normal_days",
+      "model": "ensemble",
+      "rmsle": 0.50628,
+      "wape": 0.18646,
+      "bias": -0.04938,
+      "n": 91780
+    },
+    {
+      "subset": "normal_days",
       "model": "lightgbm",
       "rmsle": 0.50882,
       "wape": 0.19015,
@@ -495,6 +663,14 @@
     },
     {
       "subset": "normal_days",
+      "model": "nhits",
+      "rmsle": 0.52873,
+      "wape": 0.22781,
+      "bias": -0.06119,
+      "n": 91780
+    },
+    {
+      "subset": "normal_days",
       "model": "ridge",
       "rmsle": 0.55154,
       "wape": 0.25351,
@@ -507,6 +683,14 @@
       "rmsle": 0.67088,
       "wape": 0.24853,
       "bias": 0.05558,
+      "n": 91780
+    },
+    {
+      "subset": "normal_days",
+      "model": "tft",
+      "rmsle": 0.53339,
+      "wape": 0.20745,
+      "bias": -0.05965,
       "n": 91780
     },
     {
@@ -551,6 +735,22 @@
     },
     {
       "subset": "open_stores_only",
+      "model": "chronos_bolt",
+      "rmsle": 0.45374,
+      "wape": 0.15814,
+      "bias": 0.0089,
+      "n": 168960
+    },
+    {
+      "subset": "open_stores_only",
+      "model": "ensemble",
+      "rmsle": 0.42127,
+      "wape": 0.13531,
+      "bias": -0.00301,
+      "n": 168960
+    },
+    {
+      "subset": "open_stores_only",
       "model": "lightgbm",
       "rmsle": 0.42477,
       "wape": 0.1431,
@@ -583,6 +783,14 @@
     },
     {
       "subset": "open_stores_only",
+      "model": "nhits",
+      "rmsle": 0.45439,
+      "wape": 0.17746,
+      "bias": 0.00019,
+      "n": 168960
+    },
+    {
+      "subset": "open_stores_only",
       "model": "ridge",
       "rmsle": 0.495,
       "wape": 0.23822,
@@ -595,6 +803,14 @@
       "rmsle": 0.57134,
       "wape": 0.18969,
       "bias": 0.06782,
+      "n": 168960
+    },
+    {
+      "subset": "open_stores_only",
+      "model": "tft",
+      "rmsle": 0.45381,
+      "wape": 0.15834,
+      "bias": 0.01018,
       "n": 168960
     },
     {
@@ -639,6 +855,22 @@
     },
     {
       "subset": "promo_days",
+      "model": "chronos_bolt",
+      "rmsle": 0.40225,
+      "wape": 0.15647,
+      "bias": 0.00387,
+      "n": 79292
+    },
+    {
+      "subset": "promo_days",
+      "model": "ensemble",
+      "rmsle": 0.32079,
+      "wape": 0.13452,
+      "bias": -0.00296,
+      "n": 79292
+    },
+    {
+      "subset": "promo_days",
       "model": "lightgbm",
       "rmsle": 0.32701,
       "wape": 0.14251,
@@ -671,6 +903,14 @@
     },
     {
       "subset": "promo_days",
+      "model": "nhits",
+      "rmsle": 0.40778,
+      "wape": 0.17601,
+      "bias": 0.00176,
+      "n": 79292
+    },
+    {
+      "subset": "promo_days",
       "model": "ridge",
       "rmsle": 0.46785,
       "wape": 0.23827,
@@ -683,6 +923,14 @@
       "rmsle": 0.47782,
       "wape": 0.18862,
       "bias": 0.06577,
+      "n": 79292
+    },
+    {
+      "subset": "promo_days",
+      "model": "tft",
+      "rmsle": 0.39935,
+      "wape": 0.1577,
+      "bias": 0.0119,
       "n": 79292
     },
     {
@@ -727,6 +975,22 @@
     },
     {
       "subset": "smooth_or_erratic",
+      "model": "chronos_bolt",
+      "rmsle": 0.42995,
+      "wape": 0.15662,
+      "bias": 0.00917,
+      "n": 130928
+    },
+    {
+      "subset": "smooth_or_erratic",
+      "model": "ensemble",
+      "rmsle": 0.40828,
+      "wape": 0.13382,
+      "bias": -0.00358,
+      "n": 130928
+    },
+    {
+      "subset": "smooth_or_erratic",
       "model": "lightgbm",
       "rmsle": 0.4126,
       "wape": 0.14238,
@@ -759,6 +1023,14 @@
     },
     {
       "subset": "smooth_or_erratic",
+      "model": "nhits",
+      "rmsle": 0.43545,
+      "wape": 0.17263,
+      "bias": 0.00124,
+      "n": 130928
+    },
+    {
+      "subset": "smooth_or_erratic",
       "model": "ridge",
       "rmsle": 0.48795,
       "wape": 0.23706,
@@ -771,6 +1043,14 @@
       "rmsle": 0.55249,
       "wape": 0.18921,
       "bias": 0.0671,
+      "n": 130928
+    },
+    {
+      "subset": "smooth_or_erratic",
+      "model": "tft",
+      "rmsle": 0.43216,
+      "wape": 0.1541,
+      "bias": 0.00991,
       "n": 130928
     },
     {
