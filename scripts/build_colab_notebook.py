@@ -30,9 +30,11 @@ own.
 **Before you start**
 
 1. *Runtime > Change runtime type > GPU* (a T4 is enough).
-2. Add a Colab secret (key icon on the left) named `KAGGLE_API_TOKEN`, with a
-   token from https://www.kaggle.com/settings/api, and give this notebook
-   access. The token is read from Secrets only; it is never printed or saved.
+2. On the Mac, run `make colab-bundle data-bundle`. This makes two files in
+   `dist/`: `promo-forecast-src.zip` (the code) and `favorita-raw-data.zip`
+   (the competition CSVs, about 21 MB). You will upload both when asked.
+   No Kaggle token is needed. (Optional: set `DATA = "kaggle"` and add a
+   Colab secret `KAGGLE_API_TOKEN` to download inside Colab instead.)
 3. Run the cells in order. Results are checkpointed to Google Drive after
    every model and fold, so if the session drops, reconnect and run all cells
    again: finished (model, fold) pairs are skipped.
@@ -43,13 +45,15 @@ asked, and only models it names will run.
 
 Data: Corporación Favorita via the Kaggle competition *Store Sales - Time
 Series Forecasting*, non-commercial use. Raw files stay in this Colab session
-and are never saved to Drive or the results zip."""
+and are never saved to Drive or put in the results zip. If the session drops,
+upload the data zip again."""
     ),
     code(
         f"""# --- Settings ---------------------------------------------------------
 STAGE = "selection"            # "selection" (folds 1-6) or "holdout" (folds 7-8)
 MODELS = ["nhits", "tft", "chronos_bolt"]  # fallbacks: "tide", "chronos_bolt_small"
 SOURCE = "zip"                 # "zip" (upload the source bundle) or "git" (public repo)
+DATA = "upload"                # "upload" (favorita-raw-data.zip) or "kaggle" (needs a secret)
 REPO_URL = "{REPO}"
 DRIVE_DIR = "/content/drive/MyDrive/promo-forecast"  # checkpoints live here"""
     ),
@@ -86,15 +90,34 @@ print(sorted(os.listdir(REPO_DIR)))"""
         f'%pip install -q -e /content/repo "neuralforecast=={NEURALFORECAST}" '
         f'"chronos-forecasting=={CHRONOS}" "kaggle=={KAGGLE}"'
     ),
-    md("## Download the data (token from Colab Secrets)"),
+    md(
+        '## Load the data\n\nWith `DATA = "upload"`, upload `favorita-raw-data.zip` '
+        "made on the Mac with `make data-bundle`."
+    ),
     code(
-        """import os
-from google.colab import userdata
-os.environ["KAGGLE_API_TOKEN"] = userdata.get("KAGGLE_API_TOKEN")  # never printed
+        """import os, subprocess, zipfile
 os.environ["PF_ROOT"] = "/content/repo"
 os.chdir("/content/repo")
-!promo-forecast download
-!promo-forecast panel"""
+RAW = "/content/repo/data/raw"
+NEEDED = ["train.csv", "test.csv", "stores.csv", "oil.csv",
+          "holidays_events.csv", "transactions.csv"]
+os.makedirs(RAW, exist_ok=True)
+if not all(os.path.exists(os.path.join(RAW, f)) for f in NEEDED):
+    if DATA == "kaggle":
+        from google.colab import userdata
+        os.environ["KAGGLE_API_TOKEN"] = userdata.get("KAGGLE_API_TOKEN")  # never printed
+        subprocess.run(["promo-forecast", "download"], check=True)
+    else:
+        from google.colab import files
+        print("Upload favorita-raw-data.zip")
+        up = files.upload()
+        name = next(iter(up))
+        with zipfile.ZipFile(name) as z:
+            z.extractall(RAW)
+        os.remove(name)
+missing = [f for f in NEEDED if not os.path.exists(os.path.join(RAW, f))]
+assert not missing, f"Missing raw files: {missing}"
+subprocess.run(["promo-forecast", "panel"], check=True)"""
     ),
     md("## Run the models"),
     code(
