@@ -1,0 +1,48 @@
+{
+  "model": "tft",
+  "params": {
+    "window_days": 730,
+    "target": "log1p",
+    "futr_exog": [
+      "log_onpromotion",
+      "is_holiday",
+      "is_national_holiday",
+      "is_event",
+      "is_workday",
+      "is_closed",
+      "dayofweek",
+      "dayofmonth",
+      "month",
+      "is_payday"
+    ],
+    "spec": "TFT(input 56, hidden 64, 1000 steps, robust scaler)"
+  },
+  "cutoff": "2017-08-15",
+  "forecast_start": "2017-08-16",
+  "forecast_end": "2017-08-31",
+  "seed": 42,
+  "runtime_seconds": 92.801,
+  "environment": {
+    "platform": "colab",
+    "python": "3.13.16",
+    "os": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "cpu_count": 2,
+    "gpu": "Tesla T4",
+    "packages": {
+      "promo-forecast": "0.1.0",
+      "numpy": "2.4.6",
+      "pandas": "2.3.3",
+      "scikit-learn": "1.9.1",
+      "statsforecast": "2.1.1",
+      "mlforecast": "1.1.0",
+      "lightgbm": "4.7.0",
+      "xgboost": "3.2.0",
+      "neuralforecast": "3.4.0",
+      "chronos-forecasting": "3.0.0",
+      "torch": "2.14.1+cu130"
+    },
+    "git_commit": "fbcb2b8"
+  },
+  "created_at": "2026-12-07T02:17:32+00:00"
+}
