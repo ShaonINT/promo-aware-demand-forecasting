@@ -167,6 +167,7 @@ def cmd_tune(args: argparse.Namespace) -> None:
 
     s = tuning.run(n_trials=args.trials)
     print(f"Adopted: {s['adopted']}; details in results/tuning/")
+    print(tuning.addendum_table().round(4).to_string(index=False))
 
 
 def main(argv: list[str] | None = None) -> None:

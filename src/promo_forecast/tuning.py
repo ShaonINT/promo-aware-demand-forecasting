@@ -207,3 +207,62 @@ def run(paths: Paths | None = None, kinds=("lightgbm", "xgboost"), n_trials: int
     summary["adopted"] = names
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=2, default=str))
     return summary
+
+
+def addendum_table(paths: Paths | None = None) -> pd.DataFrame:
+    """Default vs tuned models and ensembles, per fold group (1-6 and 7-8).
+
+    The tuned ensemble swaps each adopted member for its tuned version. Rows
+    for folds 7-8 are labelled not blind: the holdout was seen in Phase 3.
+    """
+    from promo_forecast.metrics import score  # noqa: PLC0415
+
+    paths = paths or Paths()
+    sel = json.loads(paths.selection_file.read_text())
+    summary = json.loads((paths.results / "tuning" / "summary.json").read_text())
+    adopted = {n.removesuffix("_tuned") for n in summary["adopted"]}
+    members = sel["ensemble_members"]
+    tuned_members = [f"{m}_tuned" if m in adopted else m for m in members]
+
+    def pred_path(m: str, fold: int):
+        base = paths.results / "tuning" if m.endswith("_tuned") else paths.results
+        return base / "predictions" / m / f"fold{fold}.parquet"
+
+    panel = pd.read_parquet(paths.panel_file)
+    folds = make_folds(panel["ds"].max())
+    candidates = {
+        **{m: [m] for m in members},
+        **{f"{m}_tuned": [f"{m}_tuned"] for m in adopted},
+        "ensemble": members,
+        "ensemble_tuned": tuned_members,
+    }
+    rows = []
+    for f in folds:
+        win = panel[(panel["ds"] >= f.start) & (panel["ds"] <= f.end) & (panel["is_closed"] == 0)]
+        for name, parts in candidates.items():
+            preds = [pd.read_parquet(pred_path(m, f.number)) for m in parts]
+            p = pd.concat(preds).groupby(["unique_id", "ds"], as_index=False)["yhat"].mean()
+            s = win.merge(p, on=["unique_id", "ds"])
+            promo = s[s["onpromotion"] > 0]
+            rows.append(
+                {
+                    "model": name,
+                    "fold": f.number,
+                    "folds": "selection 1-6"
+                    if f.role == "selection"
+                    else "holdout 7-8 (not blind)",
+                    **{k: v for k, v in score(s["y"], s["yhat"]).items() if k in ("rmsle", "wape")},
+                    "promo_wape": score(promo["y"], promo["yhat"])["wape"],
+                }
+            )
+    t = pd.DataFrame(rows)
+    out = (
+        t.groupby(["folds", "model"])[["rmsle", "wape", "promo_wape"]]
+        .mean()
+        .reset_index()
+        .sort_values(["folds", "rmsle"], ascending=[False, True])
+    )
+    tables = paths.results / "tables"
+    tables.mkdir(parents=True, exist_ok=True)
+    out.to_csv(tables / "tuning_addendum.csv", index=False)
+    return out
