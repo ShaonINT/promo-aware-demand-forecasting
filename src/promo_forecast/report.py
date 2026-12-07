@@ -332,7 +332,7 @@ def fig_conformal(ev: pd.DataFrame, out: Path) -> None:
                 ax.text(xi + (i - 0.5) * 0.38, v + 0.005, f"{v:.0%}", ha="center", fontsize=8)
         ax.axhline(lv, color="#e45756", lw=1, ls="--")
         ax.set_xticks(x, ["Normal days", "Promotion days"])
-        ax.set_ylim(lv - 0.15, min(1.0, lv + 0.1))
+        ax.set_ylim(lv - 0.15, min(1.01, sub["coverage"].max() + 0.03))
         ax.set_title(f"{lv:.0%} intervals (dashed: target)")
         ax.spines[["top", "right"]].set_visible(False)
     axes[0].set_ylabel("Holdout coverage, folds 7-8")
