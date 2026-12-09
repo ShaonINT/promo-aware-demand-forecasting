@@ -113,6 +113,8 @@ def test_ensemble_records_member_cost_and_platform(panel, folds, tmp_path):
         tmp_path,
         verbose=False,
     )
-    assert r["environment"]["platform"] == "colab+mac"
+    here = json.loads((tmp_path / "benchmark" / "seasonal_naive" / "fold1.json").read_text())
+    expected = "+".join(sorted({"colab", here["environment"]["platform"]}))
+    assert r["environment"]["platform"] == expected
     assert r["runtime_seconds"] >= 100.0
     assert r["own_runtime_seconds"] < 100.0

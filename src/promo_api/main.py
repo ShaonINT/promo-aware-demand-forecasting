@@ -125,6 +125,7 @@ def health() -> dict:
         "status": "ok",
         "git_commit": s.meta["git_commit"],
         "assistant": bool(os.environ.get("GEMINI_API_KEY")),
+        "max_series": int(os.environ.get("PF_MAX_SERIES", "500")),
     }
 
 

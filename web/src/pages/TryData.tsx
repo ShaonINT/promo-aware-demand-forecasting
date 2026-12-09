@@ -5,6 +5,7 @@ import { BandChart } from '../components/charts'
 import { Button, Card, Eyebrow, H1, H2, Kpi } from '../components/ui'
 import { int, pct, shortDate, units } from '../format'
 import { setUpload, useUpload } from '../uploadStore'
+import { useApi } from '../useApi'
 
 type Phase = 'idle' | 'running' | 'done'
 
@@ -13,6 +14,8 @@ export default function TryData() {
   const [phase, setPhase] = useState<Phase>(saved ? 'done' : 'idle')
   const [error, setError] = useState<{ msg: string; issues: string[] } | null>(null)
   const [drag, setDrag] = useState(false)
+  const health = useApi<{ max_series: number }>('/api/health')
+  const maxSeries = health.data?.max_series ?? 500
   const input = useRef<HTMLInputElement>(null)
 
   async function run(file: File) {
@@ -121,7 +124,7 @@ export default function TryData() {
                     e.target.value = ''
                   }}
                 />
-                <div className="text-[13px] text-muted">Up to 20 MB · 500 series · at least 120 days of history</div>
+                <div className="text-[13px] text-muted">Up to 20 MB · {maxSeries} series · at least 120 days of history</div>
               </>
             )}
           </div>

@@ -24,6 +24,7 @@ Nothing is written to disk: the caller passes bytes and gets a dict back.
 from __future__ import annotations
 
 import io
+import os
 import time
 from dataclasses import dataclass, field
 
@@ -38,7 +39,7 @@ from promo_forecast.models.ml import LAG_TRANSFORMS, LAGS, _log1p_transform
 
 HORIZON = 16
 MAX_BYTES = 20 * 1024 * 1024
-MAX_SERIES = 500
+MAX_SERIES = int(os.environ.get("PF_MAX_SERIES", "500"))  # lower on small hosts
 MIN_DAYS = 120
 MAX_DAYS = 1100
 TRAIN_DAYS = 730
