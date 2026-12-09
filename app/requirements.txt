@@ -1,7 +1,0 @@
-# Runtime dependencies of the read-only app (pinned to the versions in uv.lock;
-# tests/test_app.py checks they match). The app needs no forecasting libraries.
-altair==6.4.0
-numpy==2.4.6
-pandas==2.3.3
-pyarrow==26.0.1
-streamlit==1.68.0

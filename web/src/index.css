@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: Inter, system-ui, sans-serif;
+  --font-serif: Newsreader, Georgia, serif;
+  --color-navy: #0A1F33;
+  --color-page: #F4F6F9;
+  --color-line: #E1E6ED;
+  --color-accent: #2251FF;
+  --color-accent-soft: #5B8CFF;
+  --color-promo: #E8590C;
+  --color-ink: #3D4B5C;
+  --color-muted: #5B6675;
+  --color-good: #0B6B3A;
+}
+
+body { background: var(--color-page); color: var(--color-navy); }
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }

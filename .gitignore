@@ -13,3 +13,12 @@ colab_checkpoints/
 dist/
 lightning_logs/
 *.log
+
+# Secrets: local only, never committed
+.env
+.env.*
+!.env.example
+
+# Frontend
+web/node_modules/
+web/dist/

@@ -1,6 +1,6 @@
 PF := uv run promo-forecast
 
-.PHONY: all setup download validate panel benchmark ensemble report select holdout calibrate final scenario export app docker-app test lint notebook colab-bundle data-bundle
+.PHONY: all setup download validate panel benchmark ensemble report select holdout calibrate final scenario export api web docker-api eval-assistant test lint notebook colab-bundle data-bundle
 
 ## Full local pipeline from raw data (later phases add select, holdout, calibrate, export)
 all: download validate panel benchmark
@@ -37,7 +37,7 @@ holdout:
 calibrate:
 	$(PF) calibrate
 
-## Retrain on all data, forecast the 16 test days, write app/data
+## Retrain on all data, forecast the 16 test days, write serving/data
 final:
 	$(PF) final
 
@@ -48,14 +48,21 @@ scenario:
 export:
 	$(PF) export
 
-## Run the read-only app locally (needs: uv sync --extra app)
-app:
-	cd app && uv run streamlit run streamlit_app.py --server.address 127.0.0.1
+## Run the API and the web app locally (needs: uv sync --extra api; cd web && npm ci)
+api:
+	uv run --extra api uvicorn promo_api.main:app --host 127.0.0.1 --port 7860 --reload
 
-## Build and run the app image as deployed (needs Docker, e.g. Colima)
-docker-app:
-	docker build -t promo-forecast-app:local app
-	docker run --rm -p 7860:7860 promo-forecast-app:local
+web:
+	cd web && npm run dev
+
+## Build and run the API image as deployed (needs Docker, e.g. Colima)
+docker-api:
+	docker build -f serving/Dockerfile -t promo-forecast-api:local .
+	docker run --rm -p 7860:7860 --env-file .env promo-forecast-api:local
+
+## Assistant evaluation against the live model (needs GEMINI_API_KEY in .env)
+eval-assistant:
+	uv run --extra api python -m promo_api.evaluate
 
 test:
 	uv run pytest
@@ -63,6 +70,7 @@ test:
 lint:
 	uv run ruff check .
 	uv run ruff format --check .
+	cd web && npx tsc -b
 
 ## Colab: rebuild the notebook, and zip the source (no data) for upload
 notebook:

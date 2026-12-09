@@ -164,13 +164,13 @@ def cmd_scenario(args: argparse.Namespace) -> None:
 
 
 def cmd_export(args: argparse.Namespace) -> None:
-    """Write app/data from the final forecasts, history and saved results."""
+    """Write serving/data from the final forecasts, history and saved results."""
     from promo_forecast import final
 
     meta = final.export()
     print(
         f"Exported {meta['n_series']} series, {meta['forecast_start']} to "
-        f"{meta['forecast_end']} ({meta['chosen_model']}) to app/data"
+        f"{meta['forecast_end']} ({meta['chosen_model']}) to serving/data"
     )
 
 

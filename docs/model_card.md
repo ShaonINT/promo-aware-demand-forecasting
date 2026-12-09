@@ -1,0 +1,50 @@
+# Model card: promotion-aware demand forecast
+
+Every number below is produced by code in this repository and also shown live in the app's Methods page
+(`/api/evidence`, `/api/overview`). Values are from export `serving/data/meta.json`.
+
+## Model
+- **Chosen model:** equal-weight ensemble of XGBoost, LightGBM and a Temporal Fusion Transformer, each refitted on all data up to 2017-08-15.
+- **Task:** daily unit sales, 16 days ahead (2017-08-16 to 2017-08-31), for 1,782 store × product-family series (54 stores, 33 families).
+- **Inputs:** sales lags and rolling statistics on log1p(sales); calendar, holidays and events; store metadata; items on promotion (known in advance); oil price and store transactions only up to each cutoff (enforced by tests).
+- **Objective:** squared error on log1p(sales), i.e. the RMSLE competition metric.
+
+## How it was chosen
+- Eight walk-forward folds, 28 days apart, 16-day horizon each.
+- Folds 1 to 6 select; folds 7 and 8 are a holdout opened once, after the choice and the code version were saved.
+- Rule fixed before seeing results: lowest mean RMSLE; models within 1% of the leader are ordered by promotion-day WAPE.
+- 15 models compared (naive, seasonal naive and 28-day moving average baselines, AutoETS/ARIMA/Theta, MSTL, ADIDA, ridge, XGBoost, LightGBM, N-HiTS, TFT, Chronos-Bolt zero-shot, ensemble).
+
+## Results (holdout, folds 7-8)
+| Model | RMSLE | WAPE |
+|---|---|---|
+| XGBoost | 0.3839 | 12.9% |
+| **Ensemble (chosen)** | **0.3871** | **12.8%** |
+| LightGBM | 0.3883 | 13.3% |
+| Seasonal naive (last week) | 0.5683 | 19.7% |
+
+The ensemble and XGBoost are statistically tied (Diebold-Mariano p = 0.58); the ensemble was kept because the rule chose it before the holdout. A tuned-LightGBM variant is reported separately as an addendum and did not replace the headline model.
+
+## Uncertainty and stocking
+- Split conformal ranges on |log1p error|, calibrated on folds 1-6 separately for promotion and normal days (Mondrian).
+- Holdout coverage of the 80% range: 82.5% normal days, 81.0% promotion days. A single pooled range gave 75.3% and 90.0%.
+- Stocking to the top of the 80% range: promotion-aware ranges hold 332k buffer units versus 486k pooled (32% less) at a slightly higher service level (91.5% vs 90.7%).
+- **Money:** the data has no prices. At an assumed $2 unit cost and 25% annual holding rate, the 153k units released are about $307k of working capital and $77k a year in holding cost. The app lets users change both assumptions.
+
+## Promotion lift
+Forecast with planned promotions versus the same days with none: +14.8% overall. This is a model-implied what-if from non-randomised history. It is an **association, not a causal effect**; for example, school-supply promotions coincide with back-to-school season.
+
+## Try-your-data model
+Uploaded files get a single LightGBM with the same feature recipe (no exogenous Favorita data), backtested on the file's last 16 days against seasonal naive, with conformal ranges calibrated on up to four earlier 16-day windows. Files are processed in memory and never stored.
+
+## Assistant
+A language model (Gemini, free tier) answers only through five deterministic tools over these results and the user's upload. An evaluation set of 12 questions (`src/promo_api/evaluate.py`) scores tool routing, required facts and whether every number in an answer traces back to a tool result.
+
+## Limits and intended use
+- Method demonstration on public data ending August 2017; not a live forecast.
+- Not for causal promotion ROI, new stores or products, or item-level ordering.
+- Coverage assumes future errors resemble past ones; shocks outside the history (e.g. the April 2016 earthquake) break it.
+- Ranges are per series and day and do not add up to a range for totals.
+
+## Data
+Corporación Favorita, via the Kaggle competition "Store Sales - Time Series Forecasting". Raw files are never committed or deployed; only derived results and the last 8 weeks of history per series are published.

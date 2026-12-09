@@ -10,7 +10,7 @@ Each member model runs on its usual platform and writes
 averages its members, then the promotion-aware conformal quantiles from
 Phase 4 turn each forecast into 80% and 95% ranges.
 
-``export`` writes ``app/data``: forecasts with ranges, the last 8 weeks of
+``export`` writes ``serving/data``: forecasts with ranges, the last 8 weeks of
 daily sales per series, and summary metrics. The app only reads these files;
 it never runs a model.
 """
@@ -157,7 +157,7 @@ def add_ranges(fc: pd.DataFrame, quantiles: dict) -> pd.DataFrame:
 
 
 def export(paths: Paths | None = None) -> dict:
-    """Write app/data from the final forecasts and saved results."""
+    """Write serving/data from the final forecasts and saved results."""
     paths = paths or Paths()
     sel = json.loads(paths.selection_file.read_text())
     conf = json.loads((paths.results / "conformal.json").read_text())

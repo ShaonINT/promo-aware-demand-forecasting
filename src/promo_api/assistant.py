@@ -1,0 +1,289 @@
+"""Grounded forecast assistant.
+
+The language model never sees the data directly and is told to answer only
+from tool results. Tools are plain functions over the exported results (and,
+when the user has run an upload in the browser, a summary of that upload sent
+with the question). Every tool call is returned to the frontend so each answer
+shows which data it used.
+
+The tools are deterministic and tested without a model; the model client is
+created only when GEMINI_API_KEY is set.
+"""
+
+from __future__ import annotations
+
+import os
+from collections.abc import Callable
+from dataclasses import dataclass, field
+
+from promo_api.store import Store, label
+
+SYSTEM = """You are the assistant inside a retail demand forecasting app built on the public
+Kaggle Favorita data (Ecuador, 54 stores, 33 product families, forecast 16 to 31 August 2017).
+
+Rules:
+- Answer only from tool results. Call a tool for every number you state. Never estimate or
+  recall numbers yourself.
+- If the tools cannot answer, say so plainly and suggest what the app can answer instead.
+- Promotion lift figures are model-implied what-ifs from non-randomised history: an
+  association, not a causal effect. Say so whenever you discuss lift.
+- Money figures depend on assumed unit cost and holding rate; state the assumptions used.
+- Be brief: two to five sentences, plain language, numbers rounded sensibly.
+- Refuse anything unrelated to this app's forecasts, models, promotions, stock levels or the
+  user's upload, in one sentence.
+"""
+
+
+def _r(x: float, nd: int = 4) -> float:
+    return round(float(x), nd)
+
+
+@dataclass
+class Tools:
+    store: Store
+    upload: dict | None = None
+    calls: list[dict] = field(default_factory=list)
+    results: list[dict] = field(default_factory=list)  # for the grounding eval, not sent out
+
+    # ---- tool functions ----------------------------------------------------
+    def get_forecast(self, store: int, family: str, date: str | None = None) -> dict:
+        try:
+            s = self.store.series(int(store), family.upper().strip())
+        except KeyError:
+            return {"error": f"No series for store {store} and family {family!r}."}
+        rows = s["forecast"]
+        if date:
+            rows = [r for r in rows if r["ds"] == date]
+            if not rows:
+                return {"error": f"{date} is outside the forecast window."}
+        return {
+            "store": s["store"],
+            "family": s["family"],
+            "total_16_days": _r(s["summary"]["forecast_units"], 1),
+            "previous_16_days_actual": _r(s["summary"]["previous_16_units"], 1),
+            "promo_days_ahead": s["summary"]["promo_days_ahead"],
+            "days": [
+                {
+                    "date": r["ds"],
+                    "forecast": _r(r["yhat"], 1),
+                    "range80": [_r(r["lo80"], 1), _r(r["hi80"], 1)],
+                    "range95": [_r(r["lo95"], 1), _r(r["hi95"], 1)],
+                    "items_on_promotion": int(r["onpromotion"]),
+                }
+                for r in rows
+            ],
+            "range_note": "80% range = stock to its top to cover demand on about 4 days in 5",
+        }
+
+    def get_promotion_lift(self, family: str | None = None) -> dict:
+        lf = self.store.lift_by_family()
+        out = {
+            "total": {k: _r(v) for k, v in self.store.total_lift().items()},
+            "caveat": "Model-implied what-if (forecast with planned promotions vs none). "
+            "Association from non-randomised history, not a causal effect.",
+        }
+        if family:
+            row = lf[lf["family"] == family.upper().strip()]
+            if row.empty:
+                return {"error": f"Unknown family {family!r}."}
+            out["family"] = {k: _r(v) if k != "family" else v for k, v in row.iloc[0].items()}
+        else:
+            top = lf[lf["promo_share"] >= 0.05].head(8)
+            out["top_families"] = [
+                {"family": r.family, "lift": _r(r.lift), "promo_share": _r(r.promo_share)}
+                for r in top.itertuples()
+            ]
+        return out
+
+    def get_model_results(self, stage: str = "holdout") -> dict:
+        ev = self.store.evidence()
+        meta = self.store.meta
+        if stage == "selection":
+            rows = [
+                {"model": r["label"], "rmsle": _r(r["mean_rmsle"]), "wape": _r(r["mean_wape"])}
+                for r in ev["leaderboard"][:8]
+            ]
+            dm = [
+                {"vs": r["label"], "p_value": _r(r["p_value"]), "p_holm": _r(r["p_holm"])}
+                for r in ev["diebold_mariano"]
+            ][:6]
+            return {
+                "stage": "model selection, walk-forward folds 1-6",
+                "rule": ev["selection_rule"],
+                "chosen": label(meta["chosen_model"]),
+                "leaderboard": rows,
+                "diebold_mariano_chosen_vs": dm,
+            }
+        o = self.store.overview()
+        return {
+            "stage": "holdout, folds 7-8, opened once after the choice was saved",
+            "chosen": label(meta["chosen_model"]),
+            "models": [
+                {"model": r["label"], "rmsle": _r(r["mean_rmsle"]), "wape": _r(r["mean_wape"])}
+                for r in ev["holdout"]
+            ],
+            "runner_up": label(o["evidence"]["runner_up"]),
+            "dm_p_chosen_vs_runner_up": _r(o["evidence"]["dm_p_vs_runner_up"]),
+        }
+
+    def get_stocking_results(
+        self, level: str = "0.80", unit_cost: float = 2.0, holding_rate: float = 0.25
+    ) -> dict:
+        if level not in ("0.80", "0.95"):
+            level = "0.80"
+        inv = self.store.inventory(level=level, unit_cost=unit_cost, holding_rate=holding_rate)
+        cov = self.store.coverage("promo_aware")[level]
+        pooled = self.store.coverage("pooled")[level]
+        return {
+            "level": level,
+            "holdout_by_method": inv["holdout"],
+            "coverage_promo_aware": cov,
+            "coverage_pooled": pooled,
+            "money": {
+                k: (_r(v, 2) if isinstance(v, float) else v) for k, v in inv["money"].items()
+            },
+        }
+
+    def get_upload_results(self) -> dict:
+        if not self.upload:
+            return {"error": "No upload in this session. Use 'Try your data' first."}
+        u = self.upload
+        return {
+            "summary": u.get("summary"),
+            "backtest": u.get("backtest"),
+            "largest_series": (u.get("series") or [])[:10],
+        }
+
+    # ---- registry ----------------------------------------------------------
+    def registry(self) -> dict[str, Callable[..., dict]]:
+        return {
+            "get_forecast": self.get_forecast,
+            "get_promotion_lift": self.get_promotion_lift,
+            "get_model_results": self.get_model_results,
+            "get_stocking_results": self.get_stocking_results,
+            "get_upload_results": self.get_upload_results,
+        }
+
+    def call(self, name: str, args: dict) -> dict:
+        fn = self.registry().get(name)
+        if fn is None:
+            result = {"error": f"Unknown tool {name}."}
+        else:
+            try:
+                result = fn(**args)
+            except (TypeError, ValueError, KeyError) as err:
+                result = {"error": f"Bad arguments for {name}: {err}"}
+        self.calls.append({"name": name, "args": args, "ok": "error" not in result})
+        self.results.append(result)
+        return result
+
+
+DECLARATIONS = [
+    {
+        "name": "get_forecast",
+        "description": "Daily forecast with 80% and 95% ranges and planned promotions for one "
+        "store and product family over 16-31 Aug 2017.",
+        "parameters_json_schema": {
+            "type": "object",
+            "properties": {
+                "store": {"type": "integer", "description": "Store number, 1-54"},
+                "family": {"type": "string", "description": "Product family, e.g. POULTRY"},
+                "date": {"type": "string", "description": "Optional YYYY-MM-DD in the window"},
+            },
+            "required": ["store", "family"],
+        },
+    },
+    {
+        "name": "get_promotion_lift",
+        "description": "Model-implied promotion lift overall and by product family.",
+        "parameters_json_schema": {
+            "type": "object",
+            "properties": {"family": {"type": "string", "description": "Optional family"}},
+        },
+    },
+    {
+        "name": "get_model_results",
+        "description": "Model comparison: 'selection' (folds 1-6, rule, significance tests) "
+        "or 'holdout' (folds 7-8, final accuracy).",
+        "parameters_json_schema": {
+            "type": "object",
+            "properties": {"stage": {"type": "string", "enum": ["selection", "holdout"]}},
+        },
+    },
+    {
+        "name": "get_stocking_results",
+        "description": "Holdout stocking test: service level, fill rate, buffer units per day "
+        "for promotion-aware vs pooled ranges, range coverage, and a money estimate at the "
+        "given unit cost and yearly holding rate.",
+        "parameters_json_schema": {
+            "type": "object",
+            "properties": {
+                "level": {"type": "string", "enum": ["0.80", "0.95"]},
+                "unit_cost": {"type": "number", "description": "Cost per unit, default 2.0"},
+                "holding_rate": {"type": "number", "description": "Yearly, default 0.25"},
+            },
+        },
+    },
+    {
+        "name": "get_upload_results",
+        "description": "Results of the user's own uploaded file in this session: backtest "
+        "accuracy vs baseline, range coverage, largest series.",
+        "parameters_json_schema": {"type": "object", "properties": {}},
+    },
+]
+
+MAX_TOOL_ROUNDS = 4
+
+
+class AssistantUnavailable(RuntimeError):
+    """No API key configured, or the model provider refused the request."""
+
+
+def answer(question: str, history: list[dict], tools: Tools) -> dict:
+    """Run one grounded turn. ``history`` holds prior {role, text} turns."""
+    key = os.environ.get("GEMINI_API_KEY")
+    if not key:
+        raise AssistantUnavailable("The assistant is not configured (no GEMINI_API_KEY).")
+    from google import genai
+    from google.genai import errors, types
+
+    client = genai.Client(api_key=key)
+    model = os.environ.get("PF_GEMINI_MODEL", "gemini-flash-latest")
+    config = types.GenerateContentConfig(
+        system_instruction=SYSTEM,
+        temperature=0.1,
+        max_output_tokens=600,
+        tools=[
+            types.Tool(function_declarations=[types.FunctionDeclaration(**d) for d in DECLARATIONS])
+        ],
+        automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
+    )
+    contents: list = [
+        types.Content(
+            role="user" if h["role"] == "user" else "model", parts=[types.Part(text=h["text"])]
+        )
+        for h in history[-6:]
+    ]
+    contents.append(types.Content(role="user", parts=[types.Part(text=question)]))
+    try:
+        for _ in range(MAX_TOOL_ROUNDS):
+            resp = client.models.generate_content(model=model, contents=contents, config=config)
+            calls = resp.function_calls or []
+            if not calls:
+                return {"text": (resp.text or "").strip(), "tools": tools.calls, "model": model}
+            contents.append(resp.candidates[0].content)
+            parts = [
+                types.Part.from_function_response(
+                    name=c.name, response=tools.call(c.name, dict(c.args or {})), id=c.id
+                )
+                for c in calls
+            ]
+            contents.append(types.Content(role="user", parts=parts))
+    except errors.APIError as err:
+        raise AssistantUnavailable(f"The model provider returned an error ({err.code}).") from err
+    return {
+        "text": "I could not finish that answer within the tool-call limit. "
+        "Try a narrower question.",
+        "tools": tools.calls,
+        "model": model,
+    }

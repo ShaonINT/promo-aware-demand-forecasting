@@ -63,7 +63,7 @@ class Paths:
         self.predictions = self.results / "predictions"
         self.figures = self.results / "figures"
         self.selection_file = self.results / "selection.json"
-        self.app_data = self.root / "app" / "data"
+        self.app_data = self.root / "serving" / "data"
         self.docs = self.root / "docs"
 
     @property
