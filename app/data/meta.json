@@ -41,10 +41,24 @@
         "0.80": 0.307671311221692,
         "0.95": 0.640120633473469
       }
+    },
+    "pooled_quantiles": {
+      "all": {
+        "n": 171072,
+        "0.80": 0.4470734659064944,
+        "0.95": 0.8784942869554957
+      }
     }
   },
+  "promo_scenario": {
+    "models": [
+      "lightgbm",
+      "xgboost"
+    ],
+    "method": "refit on all data; forecast again with onpromotion set to 0"
+  },
   "n_series": 1782,
-  "git_commit": "fbcb2b8",
-  "created_at": "2026-12-07T02:18:15+00:00",
+  "git_commit": "c0a275a",
+  "created_at": "2026-12-09T01:24:04+00:00",
   "attribution": "Data: Corporaci\u00f3n Favorita, via the Kaggle competition 'Store Sales - Time Series Forecasting' (https://www.kaggle.com/competitions/store-sales-time-series-forecasting). Used for non-commercial, educational purposes."
 }
