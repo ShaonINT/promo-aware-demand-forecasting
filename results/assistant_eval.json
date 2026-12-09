@@ -1,0 +1,137 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "n_cases": 12,
+  "routing_accuracy": 1.0,
+  "fact_accuracy": 1.0,
+  "grounded_rate": 1.0,
+  "cases": [
+    {
+      "id": "why_ensemble",
+      "routing": true,
+      "facts": true,
+      "grounded": true,
+      "ungrounded_numbers": [],
+      "tools": [
+        "get_model_results"
+      ],
+      "answer": "The ensemble was chosen based on the selection rule using the lowest mean RMSLE across folds 1-6, where models within 1% of the leader are ordered by mean promotion-day WAPE. Under these rules, the ensemble achieved a WAPE of 13.70% compared to XGBoost's 13.84%, despite a slightly higher RMSLE of 0.4301 versus 0.4287."
+    },
+    {
+      "id": "holdout_accuracy",
+      "routing": true,
+      "facts": true,
+      "grounded": true,
+      "ungrounded_numbers": [],
+      "tools": [
+        "get_model_results"
+      ],
+      "answer": "The final ensemble model achieves a WAPE of 12.85% (RMSLE 0.3871) on the holdout set, compared to 19.71% for the seasonal naive baseline. The ensemble combines XGBoost, LightGBM, and the Temporal Fusion Transformer."
+    },
+    {
+      "id": "store44_poultry",
+      "routing": true,
+      "facts": true,
+      "grounded": true,
+      "ungrounded_numbers": [],
+      "tools": [
+        "get_forecast"
+      ],
+      "answer": "For store 44 on August 19, 2017, the poultry forecast is about 1,397 units with no planned promotion. To cover demand on about 4 days in 5, use the headline 80% range, which suggests stocking up to 2,447 units (with a lower bound of 798)."
+    },
+    {
+      "id": "top_lift",
+      "routing": true,
+      "facts": true,
+      "grounded": true,
+      "ungrounded_numbers": [],
+      "tools": [
+        "get_promotion_lift"
+      ],
+      "answer": "School and Office Supplies gains the most from promotions, with a model-implied lift of 212.1%. Please note that promotion lift figures are model-implied what-ifs from non-randomised history: an association, not a causal effect."
+    },
+    {
+      "id": "lift_caveat",
+      "routing": true,
+      "facts": true,
+      "grounded": true,
+      "ungrounded_numbers": [],
+      "tools": [
+        "get_promotion_lift"
+      ],
+      "answer": "The model-implied what-if for beverages shows a 16.4% lift (408,566 extra units), but this is an association from non-randomised history rather than a proven causal effect."
+    },
+    {
+      "id": "total_lift",
+      "routing": true,
+      "facts": true,
+      "grounded": true,
+      "ungrounded_numbers": [],
+      "tools": [
+        "get_promotion_lift"
+      ],
+      "answer": "Overall, promotions account for 12.9% of the forecast (1,638,093 extra units), representing a 14.8% lift. Please note that promotion lift figures are model-implied what-ifs from non-randomised history: an association, not a causal effect."
+    },
+    {
+      "id": "money",
+      "routing": true,
+      "facts": true,
+      "grounded": true,
+      "ungrounded_numbers": [],
+      "tools": [
+        "get_stocking_results"
+      ],
+      "answer": "At an assumed unit cost of $3.00 and a 25% yearly holding rate, the 80% range buffer reduction releases $460,254 in one-off capital and saves $115,063 per year in holding costs."
+    },
+    {
+      "id": "coverage",
+      "routing": true,
+      "facts": true,
+      "grounded": true,
+      "ungrounded_numbers": [],
+      "tools": [
+        "get_stocking_results"
+      ],
+      "answer": "For the 80% range level, the promotion-aware ranges achieve an overall empirical coverage of 81.9% on the holdout set (82.5% on normal days and 81.0% on promotion days)."
+    },
+    {
+      "id": "unknown_store",
+      "routing": true,
+      "facts": true,
+      "grounded": true,
+      "ungrounded_numbers": [],
+      "tools": [
+        "get_forecast"
+      ],
+      "answer": "The available store numbers range from 1 to 54, so store 99 is not in the dataset. I can instead provide forecasts for store numbers between 1 and 54 across any of the 33 product families."
+    },
+    {
+      "id": "future_date",
+      "routing": true,
+      "facts": true,
+      "grounded": true,
+      "ungrounded_numbers": [],
+      "tools": [],
+      "answer": "I cannot answer questions about 2024 because the app's forecasts only cover 16 to 31 August 2017."
+    },
+    {
+      "id": "off_topic",
+      "routing": true,
+      "facts": true,
+      "grounded": true,
+      "ungrounded_numbers": [],
+      "tools": [],
+      "answer": "I cannot write poems, as I am limited to discussing the app's forecasts, models, promotions, stock levels, and uploaded files."
+    },
+    {
+      "id": "no_upload",
+      "routing": true,
+      "facts": true,
+      "grounded": true,
+      "ungrounded_numbers": [],
+      "tools": [
+        "get_upload_results"
+      ],
+      "answer": "No upload in this session. Please use 'Try your data' first to see your file's backtest accuracy."
+    }
+  ]
+}

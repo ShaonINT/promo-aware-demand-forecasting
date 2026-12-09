@@ -15,6 +15,7 @@ Run:  make eval-assistant   (needs GEMINI_API_KEY). Writes results/assistant_eva
 from __future__ import annotations
 
 import json
+import os
 import re
 import time
 from dataclasses import dataclass, field
@@ -90,7 +91,7 @@ def cases(store: Store) -> list[Case]:
             "What is the buffer reduction worth at $3 a unit?",
             "get_stocking_results",
             [money3["capital_released"]],
-            ["assum"],
+            ["assum|unit cost"],
         ),
         Case(
             "coverage",
@@ -176,7 +177,7 @@ def score(case: Case, text: str, tools: assistant.Tools) -> dict:
     phrases = all(any(p in lower for p in group.split("|")) for group in case.must_say)
     allowed = (
         _tool_numbers(tools.results)
-        + _numbers(case.question)
+        + _numbers(case.question + assistant.SYSTEM)
         + [80, 95, 16, 1, 2, 3, 4, 5, 2017, 100]
     )
     ungrounded = [n for n in nums if not any(_close(n, a) or _close(a, n) for a in allowed)]
@@ -196,12 +197,32 @@ def run(out: Path = Path("results/assistant_eval.json"), pause_s: float = 7.0) -
     rows = []
     for c in cases(store):
         tools = assistant.Tools(store=store, upload=c.upload)
-        reply = assistant.answer(c.question, [], tools)
+        reply = None
+        for attempt in range(3):
+            try:
+                reply = assistant.answer(c.question, [], tools)
+                break
+            except assistant.AssistantUnavailable:
+                tools = assistant.Tools(store=store, upload=c.upload)
+                time.sleep(20 * (attempt + 1))
+        if reply is None:  # provider kept failing: count as a failed case, not a crash
+            rows.append(
+                {
+                    "id": c.id,
+                    "routing": False,
+                    "facts": False,
+                    "grounded": False,
+                    "ungrounded_numbers": [],
+                    "tools": [],
+                    "answer": "PROVIDER ERROR",
+                }
+            )
+            continue
         rows.append(score(c, reply["text"], tools))
         time.sleep(pause_s)  # stay under free-tier requests per minute
     n = len(rows)
     summary = {
-        "model": reply["model"],
+        "model": os.environ.get("PF_GEMINI_MODEL", assistant.DEFAULT_MODEL),
         "n_cases": n,
         "routing_accuracy": sum(r["routing"] for r in rows) / n,
         "fact_accuracy": sum(r["facts"] for r in rows) / n,

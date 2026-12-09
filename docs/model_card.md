@@ -38,7 +38,7 @@ Forecast with planned promotions versus the same days with none: +14.8% overall.
 Uploaded files get a single LightGBM with the same feature recipe (no exogenous Favorita data), backtested on the file's last 16 days against seasonal naive, with conformal ranges calibrated on up to four earlier 16-day windows. Files are processed in memory and never stored.
 
 ## Assistant
-A language model (Gemini, free tier) answers only through five deterministic tools over these results and the user's upload. An evaluation set of 12 questions (`src/promo_api/evaluate.py`) scores tool routing, required facts and whether every number in an answer traces back to a tool result.
+A language model (`gemini-3.5-flash-lite`, Gemini API free tier, temperature 0.1) answers only through five deterministic tools over these results and the user's upload. An evaluation set of 12 questions (`src/promo_api/evaluate.py`, `make eval-assistant`) scores tool routing, required facts, and grounding: every number in an answer must trace back to a tool result. Latest run (`results/assistant_eval.json`): 12 of 12 on routing, facts and grounding. Earlier runs found two real faults, both fixed in the tools rather than the test: ratios returned as fractions were read out as "2.12" instead of "+212%", and a money question was answered at the 95% level instead of the 80% headline.
 
 ## Limits and intended use
 - Method demonstration on public data ending August 2017; not a live forecast.

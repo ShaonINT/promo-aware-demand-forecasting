@@ -228,12 +228,10 @@ def test_tools_return_exported_numbers(store):
     assert f["days"][0]["forecast"] == pytest.approx(row["yhat"], abs=0.1)
     assert f["days"][0]["range80"][1] == pytest.approx(row["hi80"], abs=0.1)
     lift = t.call("get_promotion_lift", {})
-    assert lift["total"]["lift"] == pytest.approx(store.total_lift()["lift"], abs=1e-4)
+    assert lift["total"]["lift_pct"] == pytest.approx(store.total_lift()["lift"] * 100, abs=0.05)
     assert "not a causal" in lift["caveat"]
     assert t.call("get_model_results", {"stage": "selection"})["leaderboard"]
-    assert (
-        t.call("get_stocking_results", {"unit_cost": 3})["money"]["assumptions"]["unit_cost"] == 3
-    )
+    assert t.call("get_stocking_results", {"unit_cost": 3})["money"]["unit_cost"] == 3
 
 
 def test_tools_handle_bad_input(store):

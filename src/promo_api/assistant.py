@@ -28,6 +28,8 @@ Rules:
 - Promotion lift figures are model-implied what-ifs from non-randomised history: an
   association, not a causal effect. Say so whenever you discuss lift.
 - Money figures depend on assumed unit cost and holding rate; state the assumptions used.
+- Stocking and range questions use the 80% level (the app's headline) unless the user asks
+  for 95%. Say which level a figure is for.
 - Be brief: two to five sentences, plain language, numbers rounded sensibly.
 - Refuse anything unrelated to this app's forecasts, models, promotions, stock levels or the
   user's upload, in one sentence.
@@ -77,8 +79,13 @@ class Tools:
 
     def get_promotion_lift(self, family: str | None = None) -> dict:
         lf = self.store.lift_by_family()
+        t = self.store.total_lift()
         out = {
-            "total": {k: _r(v) for k, v in self.store.total_lift().items()},
+            "total": {
+                "lift_pct": _r(t["lift"] * 100, 1),
+                "extra_units": _r(t["extra_units"], 0),
+                "share_of_forecast_pct": _r(t["share_of_forecast"] * 100, 1),
+            },
             "caveat": "Model-implied what-if (forecast with planned promotions vs none). "
             "Association from non-randomised history, not a causal effect.",
         }
@@ -86,11 +93,21 @@ class Tools:
             row = lf[lf["family"] == family.upper().strip()]
             if row.empty:
                 return {"error": f"Unknown family {family!r}."}
-            out["family"] = {k: _r(v) if k != "family" else v for k, v in row.iloc[0].items()}
+            r = row.iloc[0]
+            out["family"] = {
+                "family": r["family"],
+                "lift_pct": _r(r["lift"] * 100, 1),
+                "extra_units": _r(r["extra_units"], 0),
+                "share_of_days_on_promotion_pct": _r(r["promo_share"] * 100, 1),
+            }
         else:
             top = lf[lf["promo_share"] >= 0.05].head(8)
             out["top_families"] = [
-                {"family": r.family, "lift": _r(r.lift), "promo_share": _r(r.promo_share)}
+                {
+                    "family": r.family,
+                    "lift_pct": _r(r.lift * 100, 1),
+                    "share_of_days_on_promotion_pct": _r(r.promo_share * 100, 1),
+                }
                 for r in top.itertuples()
             ]
         return out
@@ -100,7 +117,11 @@ class Tools:
         meta = self.store.meta
         if stage == "selection":
             rows = [
-                {"model": r["label"], "rmsle": _r(r["mean_rmsle"]), "wape": _r(r["mean_wape"])}
+                {
+                    "model": r["label"],
+                    "rmsle": _r(r["mean_rmsle"]),
+                    "wape_pct": _r(r["mean_wape"] * 100, 2),
+                }
                 for r in ev["leaderboard"][:8]
             ]
             dm = [
@@ -119,7 +140,11 @@ class Tools:
             "stage": "holdout, folds 7-8, opened once after the choice was saved",
             "chosen": label(meta["chosen_model"]),
             "models": [
-                {"model": r["label"], "rmsle": _r(r["mean_rmsle"]), "wape": _r(r["mean_wape"])}
+                {
+                    "model": r["label"],
+                    "rmsle": _r(r["mean_rmsle"]),
+                    "wape_pct": _r(r["mean_wape"] * 100, 2),
+                }
                 for r in ev["holdout"]
             ],
             "runner_up": label(o["evidence"]["runner_up"]),
@@ -136,11 +161,27 @@ class Tools:
         pooled = self.store.coverage("pooled")[level]
         return {
             "level": level,
-            "holdout_by_method": inv["holdout"],
-            "coverage_promo_aware": cov,
-            "coverage_pooled": pooled,
+            "holdout_by_method": {
+                method: {
+                    day: {
+                        "service_level_pct": _r(v["service_level"] * 100, 1),
+                        "fill_rate_pct": _r(v["fill_rate"] * 100, 1),
+                        "average_buffer_units_held": _r(v["buffer_units_per_day"], 0),
+                    }
+                    for day, v in days.items()
+                }
+                for method, days in inv["holdout"].items()
+            },
+            "coverage_pct_promo_aware": {d: _r(v * 100, 1) for d, v in cov.items()},
+            "coverage_pct_single_range": {d: _r(v * 100, 1) for d, v in pooled.items()},
             "money": {
-                k: (_r(v, 2) if isinstance(v, float) else v) for k, v in inv["money"].items()
+                "unit_cost": unit_cost,
+                "holding_rate_pct_per_year": _r(holding_rate * 100, 1),
+                "stock_reduction_units": _r(inv["money"]["buffer_units_freed"], 0),
+                "capital_released_one_off": _r(inv["money"]["capital_released"], 0),
+                "holding_cost_saved_per_year": _r(inv["money"]["holding_cost_saved_per_year"], 0),
+                "meaning": "A one-off cut in the average safety stock held across all "
+                "series, not a daily figure. " + inv["money"]["note"],
             },
         }
 
@@ -218,7 +259,12 @@ DECLARATIONS = [
         "parameters_json_schema": {
             "type": "object",
             "properties": {
-                "level": {"type": "string", "enum": ["0.80", "0.95"]},
+                "level": {
+                    "type": "string",
+                    "enum": ["0.80", "0.95"],
+                    "description": "Range level; 0.80 (default, the headline) unless the "
+                    "user asks for 95%",
+                },
                 "unit_cost": {"type": "number", "description": "Cost per unit, default 2.0"},
                 "holding_rate": {"type": "number", "description": "Yearly, default 0.25"},
             },
@@ -233,6 +279,7 @@ DECLARATIONS = [
 ]
 
 MAX_TOOL_ROUNDS = 4
+DEFAULT_MODEL = "gemini-3.5-flash-lite"  # pinned; override with PF_GEMINI_MODEL
 
 
 class AssistantUnavailable(RuntimeError):
@@ -247,8 +294,13 @@ def answer(question: str, history: list[dict], tools: Tools) -> dict:
     from google import genai
     from google.genai import errors, types
 
-    client = genai.Client(api_key=key)
-    model = os.environ.get("PF_GEMINI_MODEL", "gemini-flash-latest")
+    client = genai.Client(
+        api_key=key,
+        http_options=types.HttpOptions(
+            timeout=30_000, retry_options=types.HttpRetryOptions(attempts=2)
+        ),
+    )
+    model = os.environ.get("PF_GEMINI_MODEL", DEFAULT_MODEL)
     config = types.GenerateContentConfig(
         system_instruction=SYSTEM,
         temperature=0.1,
