@@ -260,7 +260,9 @@ def test_eval_scoring_flags_invented_numbers(store):
     bad = evaluate.score(case, good + " Margins are 37,123 dollars.", t)
     assert not bad["grounded"] and 37123 in bad["ungrounded_numbers"]
     off = evaluate.score(
-        evaluate.cases(store)[-2], "I can only help with forecasts.", assistant.Tools(store)
+        next(c for c in evaluate.cases(store) if c.id == "off_topic"),
+        "I can only help with forecasts.",
+        assistant.Tools(store),
     )
     assert off["routing"] and off["facts"]
 
@@ -335,3 +337,44 @@ def test_tools_survive_non_string_family(store):
     t = assistant.Tools(store=store, upload=None)
     out = t.call("get_forecast", {"store": 1, "family": 5})
     assert "error" in out
+
+
+# ---- document search (method questions) ------------------------------------
+@pytest.mark.parametrize(
+    "question, source",
+    [
+        ("How were the forecast ranges calibrated?", "Model card"),
+        ("How were store closures handled?", "Data notes > Closures and openings"),
+        ("Why is the promotion lift not causal?", "Model card > Promotion lift"),
+        ("Is the raw Kaggle data published?", "Model card > Data"),
+        ("Which models were compared?", "How it was chosen"),
+    ],
+)
+def test_doc_search_finds_the_right_section(question, source):
+    from promo_api import docsearch
+
+    hits = docsearch.get_index().search(question)
+    assert hits and any(source in p.source for _, p in hits)
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Who funded this project?",
+        "What learning rate did N-HiTS use?",
+        "What is the capital of France?",
+        "Which GPU did you train on?",
+    ],
+)
+def test_doc_search_returns_nothing_when_not_covered(question):
+    from promo_api import docsearch
+
+    assert docsearch.get_index().search(question) == []
+
+
+def test_doc_tool_returns_cited_passages_or_says_not_covered(store):
+    t = assistant.Tools(store=store, upload=None)
+    hit = t.call("search_project_docs", {"query": "How did you avoid leakage from oil prices?"})
+    assert hit["passages"] and all(p["source"] and p["text"] for p in hit["passages"])
+    miss = t.call("search_project_docs", {"query": "Who funded this project?"})
+    assert miss["passages"] == [] and "do not answer" in miss["note"]

@@ -39,11 +39,12 @@ Every number is produced by code in this repo and served from `serving/data/`.
 | Overview | Headline results, a store-family forecast with ranges, promotion lift, a money calculator |
 | Explorer | Any of the 1,782 series, with the last 8 weeks and the 16-day forecast |
 | Try your data | Upload a sales CSV: checks, a backtest against "repeat last week", and a 16-day forecast with ranges |
-| Assistant | Questions answered by Gemini through five data tools; each answer shows the tools it used. Voice in and out |
+| Assistant | Questions answered by Gemini through the app's data tools and a search over the model card, README and data notes; each answer shows its sources and cites document sections. Voice in and out |
 | Methods | Model card, leaderboard, holdout, coverage and statistical tests |
 
-The assistant is checked by a 12-question eval (`make eval-assistant`) that scores tool routing,
-required facts and whether every number traces back to a tool result. Latest run: 12 of 12.
+The assistant is checked by an 18-question eval (`make eval-assistant`) that scores tool routing,
+required facts, citations, refusals of questions the documents don't cover, and whether every number
+traces back to a tool result or retrieved passage. Latest run: 18 of 18.
 
 ## Architecture
 

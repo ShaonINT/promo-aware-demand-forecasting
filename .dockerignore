@@ -4,4 +4,6 @@
 !LICENSE
 !src/
 !serving/
+!docs/model_card.md
+!docs/data_notes.md
 src/**/__pycache__

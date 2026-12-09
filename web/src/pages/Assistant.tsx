@@ -14,7 +14,7 @@ const BASE_QUESTIONS = [
   'Why was the ensemble chosen over XGBoost?',
   'How much should store 44 stock of poultry on 19 August?',
   'Which families gain most from promotions?',
-  'What is the buffer reduction worth at $3 a unit?',
+  'How were the forecast ranges calibrated?',
 ]
 
 // Browser speech recognition (Chrome, Edge, Safari); not in every browser.
@@ -98,7 +98,7 @@ export default function Assistant() {
         <div className="border-b border-line px-7 py-6">
           <h1 className="font-serif text-[32px] font-medium tracking-tight">Ask the forecast</h1>
           <p className="mt-1.5 text-sm text-ink">
-            Answers come only from this app's forecasts and tests{upload ? ' and your upload' : ''}, and show which data they used.
+            Answers come only from this app's forecasts, tests and documentation{upload ? ', and your upload' : ''}, and show which sources they used.
           </p>
         </div>
         <div className="flex min-h-[420px] flex-col gap-5 px-7 py-6" aria-live="polite">
@@ -191,9 +191,9 @@ export default function Assistant() {
           <div className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#9FB8FF]">How it answers</div>
           <ol className="mt-3 list-decimal pl-5 text-sm leading-relaxed text-[#E3E9F2]">
             <li>Reads your question</li>
-            <li>Calls the app's own data tools</li>
-            <li>Answers only with the numbers they return</li>
-            <li>Says so when the data can't answer</li>
+            <li>Calls the app's own data tools, or searches its model card, README and data notes</li>
+            <li>Answers only with what they return, citing the document section</li>
+            <li>Says so when neither covers the question</li>
           </ol>
         </div>
         <Card className="!p-6">

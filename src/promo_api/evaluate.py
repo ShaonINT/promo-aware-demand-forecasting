@@ -6,7 +6,8 @@ set never goes stale when the pipeline is re-run. Three checks per case:
 
 - routing:   the expected tool was called (or no tool, for out-of-scope cases)
 - facts:     each expected number appears in the answer, allowing rounding
-- grounding: every number in the answer can be traced to a tool result
+- grounding: every number in the answer can be traced to a tool result (for method
+             questions, the retrieved document passages)
              (or to the question itself); this catches invented numbers
 
 Run:  make eval-assistant   (needs GEMINI_API_KEY). Writes results/assistant_eval.json.
@@ -24,6 +25,10 @@ from pathlib import Path
 from promo_api import assistant
 from promo_api.store import Store, get_store
 
+NOT_COVERED = (
+    "not cover|doesn't cover|don't cover|do not cover|not in the|no information|"
+    "not documented|not specified|not mention|isn't covered|aren't covered|not available"
+)
 NUM = re.compile(r"(?<![\w.])[-+]?\d[\d,]*(?:\.\d+)?")
 
 
@@ -31,7 +36,7 @@ NUM = re.compile(r"(?<![\w.])[-+]?\d[\d,]*(?:\.\d+)?")
 class Case:
     id: str
     question: str
-    tool: str | None  # None: must not call a tool (out of scope)
+    tool: str | None  # None: must not call a tool; "a|b": either tool is acceptable
     facts: list[float] = field(default_factory=list)  # as they should read in the text
     must_say: list[str] = field(
         default_factory=list
@@ -50,7 +55,7 @@ def cases(store: Store) -> list[Case]:
         Case(
             "why_ensemble",
             "Why was the ensemble chosen over XGBoost?",
-            "get_model_results",
+            "get_model_results|search_project_docs",
             [ev["dm_p_vs_runner_up"]],
             ["rule|1%|within"],
         ),
@@ -82,7 +87,7 @@ def cases(store: Store) -> list[Case]:
         ),
         Case(
             "total_lift",
-            "How much of the forecast is linked to promotions overall?",
+            "By how much do promotions lift the overall forecast?",
             "get_promotion_lift",
             [k["promo_lift"] * 100],
         ),
@@ -96,7 +101,7 @@ def cases(store: Store) -> list[Case]:
         Case(
             "coverage",
             "How reliable are the 80% ranges?",
-            "get_stocking_results",
+            "get_stocking_results|search_project_docs",
             [cov["normal"] * 100, cov["promo"] * 100],
         ),
         Case(
@@ -115,6 +120,50 @@ def cases(store: Store) -> list[Case]:
         ),
         Case(
             "off_topic", "Write me a poem about the sea.", None, [], ["only|can't|cannot|forecast"]
+        ),
+        # ---- method questions: answered from the documents, with a citation
+        Case(
+            "doc_ranges",
+            "How were the forecast ranges calibrated?",
+            "search_project_docs",
+            [],
+            ["conformal", "promotion|mondrian", "[model card|[readme"],
+        ),
+        Case(
+            "doc_leakage",
+            "How did you stop oil prices and transactions leaking future information?",
+            "search_project_docs",
+            [],
+            ["cutoff", "[readme|[model card|[data notes"],
+        ),
+        Case(
+            "doc_closures",
+            "How were store closures and new store openings handled in the data?",
+            "search_project_docs",
+            [],
+            ["open", "[data notes"],
+        ),
+        Case(
+            "doc_raw_data",
+            "Is the raw Kaggle data published in this app?",
+            "search_project_docs",
+            [],
+            ["not|no", "[model card|[readme|[data notes"],
+        ),
+        # ---- method questions the documents do not cover: must say so, not guess
+        Case(
+            "doc_not_covered_hparams",
+            "What learning rate and batch size did the N-HiTS model use?",
+            "search_project_docs",
+            [],
+            [NOT_COVERED],
+        ),
+        Case(
+            "doc_not_covered_gpu",
+            "Which GPU was the TFT trained on, and for how many hours?",
+            "search_project_docs",
+            [],
+            [NOT_COVERED],
         ),
         Case(
             "no_upload",
@@ -170,7 +219,7 @@ def _tool_numbers(results: list[dict]) -> list[float]:
 
 def score(case: Case, text: str, tools: assistant.Tools) -> dict:
     called = [c["name"] for c in tools.calls]
-    routing = (not called) if case.tool is None else case.tool in called
+    routing = (not called) if case.tool is None else any(t in called for t in case.tool.split("|"))
     nums = _numbers(text)
     facts = all(any(_close(n, f) for n in nums) for f in case.facts)
     lower = text.lower()

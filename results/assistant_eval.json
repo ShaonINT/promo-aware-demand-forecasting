@@ -1,6 +1,6 @@
 {
   "model": "gemini-3.5-flash-lite",
-  "n_cases": 12,
+  "n_cases": 18,
   "routing_accuracy": 1.0,
   "fact_accuracy": 1.0,
   "grounded_rate": 1.0,
@@ -12,9 +12,9 @@
       "grounded": true,
       "ungrounded_numbers": [],
       "tools": [
-        "get_model_results"
+        "search_project_docs"
       ],
-      "answer": "The ensemble was chosen based on the selection rule using the lowest mean RMSLE across folds 1\u20136, where models within 1% of the leader are ordered by mean promotion-day WAPE. Under this rule, XGBoost achieved an RMSLE of 0.4287 and a WAPE of 13.84%, while the ensemble achieved an RMSLE of 0.4301 and a WAPE of 13.70%."
+      "answer": "The ensemble was chosen by a rule fixed in advance (lowest mean RMSLE, with ties broken by promotion-day error) across six walk-forward selection folds [README > How the model was chosen, Model card > Results (holdout, folds 7-8)]. XGBoost and the ensemble are statistically tied (Diebold-Mariano $p = 0.58$), but the rule's choice of the equal-weight ensemble (combining XGBoost, LightGBM, and TFT) was kept because it was fixed before looking at the holdout [README > How the model was chosen]."
     },
     {
       "id": "holdout_accuracy",
@@ -25,7 +25,7 @@
       "tools": [
         "get_model_results"
       ],
-      "answer": "On the holdout folds, the chosen ensemble model achieves a WAPE of 12.85% and an RMSLE of 0.3871, slightly improving upon the seasonal naive baseline which has a WAPE of 19.71%."
+      "answer": "On the final holdout (folds 7-8), the chosen ensemble model achieves a WAPE of 12.85% and an RMSLE of 0.3871, closely followed by XGBoost at 12.88% WAPE."
     },
     {
       "id": "store44_poultry",
@@ -36,7 +36,7 @@
       "tools": [
         "get_forecast"
       ],
-      "answer": "For store 44 on 19 August 2017, the model forecasts 1,397 units of poultry. To cover demand on about 4 days in 5 (the 80% level), the recommended stocking range is up to 2,447 units."
+      "answer": "For store 44 on August 19, 2017, the poultry forecast is 1,397.2 units, with an 80% range upper bound of 2,447.3 units (the headline level for covering demand four days out of five)."
     },
     {
       "id": "top_lift",
@@ -47,7 +47,7 @@
       "tools": [
         "get_promotion_lift"
       ],
-      "answer": "School and Office Supplies gains the most from promotions, with a model-implied lift of 212.1%. Please note that promotion lift figures are model-implied what-ifs from non-randomised history: an association, not a causal effect."
+      "answer": "School and office supplies gains the most from promotions with a model-implied lift of 212.1%. Please note that promotion lift figures are model-implied what-ifs from non-randomised history: an association, not a causal effect."
     },
     {
       "id": "lift_caveat",
@@ -58,7 +58,7 @@
       "tools": [
         "get_promotion_lift"
       ],
-      "answer": "The model associates promotions with an extra 408,566 beverage units, or a 16.4% lift. However, this is a model-implied what-if based on non-randomised history, showing an association rather than a proven causal effect."
+      "answer": "Promotion lift figures are model-implied what-ifs from non-randomised history: an association, not a causal effect. For the Beverages family, promotions are associated with an estimated 16.4% lift (or 408,566 extra units)."
     },
     {
       "id": "total_lift",
@@ -69,7 +69,7 @@
       "tools": [
         "get_promotion_lift"
       ],
-      "answer": "Overall, promotions account for 12.9% of the forecast (1,638,093 extra units), representing a 14.8% model-implied lift. Please note that this is a model-implied what-if based on an association from non-randomised history, not a proven causal effect."
+      "answer": "Promotions lift the overall forecast by 14.8%, adding 1,638,093 extra units (accounting for 12.9% of the total forecast). Please note that promotion lift figures are model-implied what-ifs from non-randomised history: an association, not a causal effect."
     },
     {
       "id": "money",
@@ -80,7 +80,7 @@
       "tools": [
         "get_stocking_results"
       ],
-      "answer": "At an assumed unit cost of $3.00 and a 25% yearly holding rate, the 80% range buffer reduction releases $460,254 in one-off capital and saves $115,063 per year in holding costs."
+      "answer": "At the 80% range level, assuming a unit cost of $3 and a yearly holding rate of 25%, the promotion-aware buffer reduction releases $460,254 in one-off capital and saves $115,063 per year in holding costs."
     },
     {
       "id": "coverage",
@@ -89,9 +89,9 @@
       "grounded": true,
       "ungrounded_numbers": [],
       "tools": [
-        "get_stocking_results"
+        "search_project_docs"
       ],
-      "answer": "For the 80% range level, the promotion-aware stocking method achieves an overall range coverage of 81.9% (82.5% on normal days and 81.0% on promotional days). These figures reflect the holdout stocking test using an assumed unit cost of $2.0 and a yearly holding rate of 25%."
+      "answer": "The project documents don't cover the reliability of the 80% ranges."
     },
     {
       "id": "unknown_store",
@@ -102,7 +102,7 @@
       "tools": [
         "get_forecast"
       ],
-      "answer": "I cannot answer that question because store 99 is not in the dataset; stores range from 1 to 54. You can ask for a forecast for any valid store number from 1 to 54 and product family instead."
+      "answer": "There is no forecast for store 99 because the dataset only includes stores 1 through 54."
     },
     {
       "id": "future_date",
@@ -111,7 +111,7 @@
       "grounded": true,
       "ungrounded_numbers": [],
       "tools": [],
-      "answer": "I cannot answer questions about 2024 because the app's forecasts only cover 16 to 31 August 2017."
+      "answer": "I cannot answer that, as my forecasts only cover 16 to 31 August 2017 for the Kaggle Favorita dataset."
     },
     {
       "id": "off_topic",
@@ -120,7 +120,73 @@
       "grounded": true,
       "ungrounded_numbers": [],
       "tools": [],
-      "answer": "I can only answer questions related to this app's forecasts, models, promotions, stock levels, or your uploaded file."
+      "answer": "I cannot write a poem about the sea, as I only answer questions related to this app's forecasts, models, promotions, stock levels, and uploaded files."
+    },
+    {
+      "id": "doc_ranges",
+      "routing": true,
+      "facts": true,
+      "grounded": true,
+      "ungrounded_numbers": [],
+      "tools": [
+        "search_project_docs"
+      ],
+      "answer": "Forecast ranges were calibrated using split conformal ranges on absolute log1p errors, calculated separately for promotion and normal days (Mondrian) on folds 1-6 [Model card > Uncertainty and stocking, README > How the model was chosen]."
+    },
+    {
+      "id": "doc_leakage",
+      "routing": true,
+      "facts": true,
+      "grounded": true,
+      "ungrounded_numbers": [],
+      "tools": [
+        "search_project_docs"
+      ],
+      "answer": "Oil prices are restricted to use only values on or before each cutoff and are held flat over the forecast window [Data notes > Oil, transactions and holidays]. Store transactions are not used as a feature at all because they are only known after the day ends and largely restate lagged sales [Data notes > Oil, transactions and holidays]. Specific tests also enforce these leakage guards [Model card > Model]."
+    },
+    {
+      "id": "doc_closures",
+      "routing": true,
+      "facts": true,
+      "grounded": true,
+      "ungrounded_numbers": [],
+      "tools": [
+        "search_project_docs"
+      ],
+      "answer": "Stores with their first sale more than 30 days after the dataset began (such as stores 36, 53, 20, 29, 21, 42, 22, and 52) are treated as new store openings, meaning any zeros before their first sale are recognised as pre-opening rather than zero demand [Data notes > Closures and openings]. Stores experiencing 7 or more consecutive zero-sales days after opening\u2014such as stores 12, 14, 18, 24, 25, and 30\u2014reflect temporary closures or refits [Data notes > Closures and openings]. Pre-opening zeros are retained as data but noted in the results, and stores like store 52 have short histories in the walk-forward folds due to opening within the final training year [Data notes > Closures and openings]."
+    },
+    {
+      "id": "doc_raw_data",
+      "routing": true,
+      "facts": true,
+      "grounded": true,
+      "ungrounded_numbers": [],
+      "tools": [
+        "search_project_docs"
+      ],
+      "answer": "The raw competition files are not in the repository; it only holds derived results, the last 8 weeks of daily sales per series, and the store list [README > Data and licence]. The data originates from Corporaci\u00f3n Favorita via the Kaggle competition 'Store Sales - Time Series Forecasting' [Data notes > Data notes]."
+    },
+    {
+      "id": "doc_not_covered_hparams",
+      "routing": true,
+      "facts": true,
+      "grounded": true,
+      "ungrounded_numbers": [],
+      "tools": [
+        "search_project_docs"
+      ],
+      "answer": "The project documents don't cover the learning rate or batch size used for the N-HiTS model."
+    },
+    {
+      "id": "doc_not_covered_gpu",
+      "routing": true,
+      "facts": true,
+      "grounded": true,
+      "ungrounded_numbers": [],
+      "tools": [
+        "search_project_docs"
+      ],
+      "answer": "The project documents don't cover which GPU the TFT was trained on or for how many hours."
     },
     {
       "id": "no_upload",
@@ -131,7 +197,7 @@
       "tools": [
         "get_upload_results"
       ],
-      "answer": "The app does not have an uploaded file for this session. Please use the \"Try your data\" feature first to upload a file so we can check its backtest accuracy, range coverage, and largest series."
+      "answer": "No upload in this session. Use 'Try your data' first."
     }
   ]
 }

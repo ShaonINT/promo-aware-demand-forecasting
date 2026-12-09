@@ -13,10 +13,12 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY --chown=user pyproject.toml README.md LICENSE ./
 COPY --chown=user src ./src
 COPY --chown=user serving/data ./serving/data
+COPY --chown=user docs/model_card.md docs/data_notes.md ./docs/
 RUN pip install --no-cache-dir --no-deps .
 
 USER user
 ENV PF_SERVING_DATA=/home/user/app/serving/data \
+    PF_DOCS_DIR=/home/user/app \
     PYTHONUNBUFFERED=1
 EXPOSE 7860
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \
