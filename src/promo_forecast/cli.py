@@ -150,6 +150,19 @@ def cmd_final(args: argparse.Namespace) -> None:
             print(f"{n}: run in Colab (notebook STAGE='final')")
 
 
+def cmd_scenario(args: argparse.Namespace) -> None:
+    """Promotion what-if: refit the Mac members and forecast with no promotions."""
+    from promo_forecast import final
+    from promo_forecast.models.registry import MAC_MODELS
+
+    paths = Paths()
+    names = [n for n in final.final_members(paths) if n in MAC_MODELS]
+    out = final.promo_scenario({n: MAC_MODELS[n]() for n in names}, paths)
+    lift = final.promo_lift(out)
+    total = lift["scenario_with_promo"].sum() / lift["scenario_no_promo"].sum() - 1
+    print(f"Model-implied promotion lift over the 16 days: {total:+.1%} ({', '.join(names)})")
+
+
 def cmd_export(args: argparse.Namespace) -> None:
     """Write app/data from the final forecasts, history and saved results."""
     from promo_forecast import final
@@ -195,6 +208,7 @@ def main(argv: list[str] | None = None) -> None:
     fi = sub.add_parser("final", help=cmd_final.__doc__)
     fi.add_argument("--models", nargs="*", default=None)
     fi.set_defaults(func=cmd_final)
+    sub.add_parser("scenario", help=cmd_scenario.__doc__).set_defaults(func=cmd_scenario)
     sub.add_parser("export", help=cmd_export.__doc__).set_defaults(func=cmd_export)
     tu = sub.add_parser("tune", help=cmd_tune.__doc__)
     tu.add_argument("--trials", type=int, default=30)

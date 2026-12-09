@@ -84,6 +84,47 @@ def run_final(model: ForecastModel, paths: Paths | None = None) -> dict:
     return record
 
 
+def promo_scenario(models: dict[str, ForecastModel], paths: Paths | None = None) -> pd.DataFrame:
+    """Model-implied promotion effect: refit each model and forecast with no promotions.
+
+    Each model is refitted on the final training data and forecasts the 16 days
+    twice: with the planned promotions from test.csv, and with ``onpromotion``
+    set to 0. The first run must reproduce the saved final forecast, which
+    confirms the refit is deterministic. The difference is what the model
+    attributes to the promotions (recursive lags carry the effect forward).
+    """
+    paths = paths or Paths()
+    train, future, oil = final_inputs(paths)
+    no_promo = future.assign(onpromotion=0)
+    frames = []
+    for name, model in models.items():
+        kw = {"oil": oil if model.uses_oil else None}
+        with_p = validate_forecast(model.fit_predict(train, future, config.HORIZON, **kw), future)
+        saved = pd.read_parquet(paths.results / "final" / name / "forecast.parquet")
+        check = saved.merge(with_p, on=["unique_id", "ds"], suffixes=("_saved", ""))
+        if not np.allclose(check["yhat_saved"], check["yhat"], rtol=1e-6, atol=1e-6):
+            raise RuntimeError(f"{name}: refit does not reproduce the saved final forecast")
+        without = validate_forecast(
+            model.fit_predict(train, no_promo, config.HORIZON, **kw), no_promo
+        )
+        frames.append(
+            with_p[["unique_id", "ds", "yhat"]]
+            .merge(without[["unique_id", "ds", "yhat"]].rename(columns={"yhat": "yhat_no_promo"}))
+            .assign(model=name)
+        )
+    out = pd.concat(frames, ignore_index=True)
+    dest = paths.results / "final" / "promo_scenario.parquet"
+    out.to_parquet(dest, index=False)
+    print(f"[scenario] {', '.join(models)}: {len(out):,} rows -> {dest}")
+    return out
+
+
+def promo_lift(scenario: pd.DataFrame) -> pd.DataFrame:
+    """Mean over models of the forecast with and without promotions, per series-day."""
+    g = scenario.groupby(["unique_id", "ds"], as_index=False)[["yhat", "yhat_no_promo"]].mean()
+    return g.rename(columns={"yhat": "scenario_with_promo", "yhat_no_promo": "scenario_no_promo"})
+
+
 def final_members(paths: Paths) -> list[str]:
     """Models whose final forecasts the chosen model needs."""
     sel = json.loads(paths.selection_file.read_text())
@@ -128,6 +169,11 @@ def export(paths: Paths | None = None) -> dict:
     fc = add_ranges(fc, conf["quantiles"])
     cols = ["unique_id", "store_nbr", "family", "ds", "onpromotion", "is_holiday"]
     fc = fc[cols + ["yhat", "lo80", "hi80", "lo95", "hi95"]]
+    scen_file = paths.results / "final" / "promo_scenario.parquet"
+    scen = pd.read_parquet(scen_file)
+    fc = fc.merge(promo_lift(scen), on=["unique_id", "ds"], how="left")
+    if fc["scenario_no_promo"].isna().any():
+        raise ValueError("Promotion scenario is missing some series or dates")
 
     start = train["ds"].max() - pd.Timedelta(days=HISTORY_DAYS - 1)
     hist = train.loc[
@@ -147,8 +193,10 @@ def export(paths: Paths | None = None) -> dict:
         "holdout.csv",
         "subsets_selection.csv",
         "conformal_holdout.csv",
+        "stocking_holdout.csv",
         "promo_within_series_selection.csv",
         "diebold_mariano_selection.csv",
+        "tuning_addendum.csv",
     ):
         src = paths.results / "tables" / name
         (paths.app_data / name).write_bytes(src.read_bytes())
@@ -172,6 +220,11 @@ def export(paths: Paths | None = None) -> dict:
             "levels": [0.8, 0.95],
             "calibration_folds": conf["calibration_folds"],
             "quantiles": conf["quantiles"]["promo_aware"],
+            "pooled_quantiles": conf["quantiles"]["pooled"],
+        },
+        "promo_scenario": {
+            "models": sorted(scen["model"].unique()),
+            "method": "refit on all data; forecast again with onpromotion set to 0",
         },
         "n_series": int(fc["unique_id"].nunique()),
         "git_commit": git_commit(),

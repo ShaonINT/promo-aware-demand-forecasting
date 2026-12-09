@@ -1,6 +1,6 @@
 PF := uv run promo-forecast
 
-.PHONY: all setup download validate panel benchmark ensemble report select holdout calibrate final export test lint notebook colab-bundle data-bundle
+.PHONY: all setup download validate panel benchmark ensemble report select holdout calibrate final scenario export app docker-app test lint notebook colab-bundle data-bundle
 
 ## Full local pipeline from raw data (later phases add select, holdout, calibrate, export)
 all: download validate panel benchmark
@@ -41,8 +41,21 @@ calibrate:
 final:
 	$(PF) final
 
+## Promotion what-if: refit the Mac members and forecast again with no promotions
+scenario:
+	$(PF) scenario
+
 export:
 	$(PF) export
+
+## Run the read-only app locally (needs: uv sync --extra app)
+app:
+	cd app && uv run streamlit run streamlit_app.py --server.address 127.0.0.1
+
+## Build and run the app image as deployed (needs Docker, e.g. Colima)
+docker-app:
+	docker build -t promo-forecast-app:local app
+	docker run --rm -p 7860:7860 promo-forecast-app:local
 
 test:
 	uv run pytest

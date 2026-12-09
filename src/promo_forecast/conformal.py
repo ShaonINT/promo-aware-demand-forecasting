@@ -120,6 +120,36 @@ def evaluate(test: pd.DataFrame, quantiles: dict, levels=LEVELS, methods=METHODS
     return pd.DataFrame(rows)
 
 
+def stocking_eval(test: pd.DataFrame, quantiles: dict, levels=LEVELS, methods=METHODS):
+    """Holdout results of stocking each series-day to the interval's upper end.
+
+    ``hi`` is used as an order-up-to level: ``service_level`` is the share of
+    series-days with no shortfall (y <= hi), ``fill_rate`` the share of units
+    sold that the stock covered, and ``buffer_units`` the stock held above the
+    point forecast (hi - yhat), summed per day.
+    """
+    rows = []
+    for m in methods:
+        for lv in levels:
+            iv = intervals(test, quantiles, m, lv)
+            iv = iv.assign(day=np.where(iv["onpromotion"] > 0, "promo", "normal"))
+            n_days = iv[["fold", "ds"]].drop_duplicates().shape[0] if "fold" in iv else 1
+            for day, g in [("all", iv), *iv.groupby("day")]:
+                y, hi = g["y"].to_numpy(float), g["hi"].to_numpy(float)
+                rows.append(
+                    {
+                        "method": m,
+                        "level": lv,
+                        "day": day,
+                        "n": len(g),
+                        "service_level": float((y <= hi).mean()),
+                        "fill_rate": float(np.minimum(y, hi).sum() / y.sum()),
+                        "buffer_units_per_day": float((hi - g["yhat"]).sum() / n_days),
+                    }
+                )
+    return pd.DataFrame(rows)
+
+
 def coverage_by_fold(test: pd.DataFrame, quantiles: dict, levels=LEVELS, methods=METHODS):
     """Coverage per holdout fold, to show how stable it is."""
     rows = []
@@ -152,11 +182,13 @@ def run(paths=None) -> dict:
     q = calibrate(cal)
     ev = evaluate(test, q)
     by_fold = coverage_by_fold(test, q)
+    stock = stocking_eval(test, q)
 
     tables = paths.results / "tables"
     tables.mkdir(parents=True, exist_ok=True)
     ev.to_csv(tables / "conformal_holdout.csv", index=False)
     by_fold.to_csv(tables / "conformal_holdout_by_fold.csv", index=False)
+    stock.to_csv(tables / "stocking_holdout.csv", index=False)
     paths.figures.mkdir(parents=True, exist_ok=True)
     report.fig_conformal(ev, paths.figures / "conformal_coverage.png")
 
