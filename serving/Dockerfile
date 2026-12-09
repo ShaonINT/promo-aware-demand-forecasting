@@ -21,4 +21,4 @@ ENV PF_SERVING_DATA=/home/user/app/serving/data \
 EXPOSE 7860
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \
     CMD curl -fs http://127.0.0.1:7860/api/health || exit 1
-CMD ["uvicorn", "promo_api.main:app", "--host", "0.0.0.0", "--port", "7860", "--proxy-headers", "--forwarded-allow-ips", "*"]
+CMD ["uvicorn", "promo_api.main:app", "--host", "0.0.0.0", "--port", "7860", "--no-proxy-headers"]

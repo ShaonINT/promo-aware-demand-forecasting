@@ -23,7 +23,7 @@ Every number below is produced by code in this repository and also shown live in
 | LightGBM | 0.3883 | 13.3% |
 | Seasonal naive (last week) | 0.5683 | 19.7% |
 
-The ensemble and XGBoost are statistically tied (Diebold-Mariano p = 0.58); the ensemble was kept because the rule chose it before the holdout. A tuned-LightGBM variant is reported separately as an addendum and did not replace the headline model.
+On the six selection folds the ensemble and XGBoost are statistically tied (Diebold-Mariano p = 0.58); the ensemble was kept because the rule chose it before the holdout. A tuned-LightGBM variant is reported separately as an addendum and did not replace the headline model.
 
 ## Uncertainty and stocking
 - Split conformal ranges on |log1p error|, calibrated on folds 1-6 separately for promotion and normal days (Mondrian).
@@ -35,10 +35,10 @@ The ensemble and XGBoost are statistically tied (Diebold-Mariano p = 0.58); the 
 Forecast with planned promotions versus the same days with none: +14.8% overall. This is a model-implied what-if from non-randomised history. It is an **association, not a causal effect**; for example, school-supply promotions coincide with back-to-school season.
 
 ## Try-your-data model
-Uploaded files get a single LightGBM with the same feature recipe (no exogenous Favorita data), backtested on the file's last 16 days against seasonal naive, with conformal ranges calibrated on up to four earlier 16-day windows. Files are processed in memory and never stored.
+Uploaded files get a single LightGBM with the same feature recipe (no exogenous Favorita data), backtested on the file's last 16 days against seasonal naive, with conformal ranges calibrated on up to four earlier 16-day windows. Files are used only for that request: nothing is saved or logged, though Starlette may spool a large upload to a temporary file that is deleted when the request ends. Series whose last 28 days are all zero are forecast as zero, and per-series WAPE is reported as undefined when a series sold nothing in the test window.
 
 ## Assistant
-A language model (`gemini-3.5-flash-lite`, Gemini API free tier, temperature 0.1) answers only through five deterministic tools over these results and the user's upload. An evaluation set of 12 questions (`src/promo_api/evaluate.py`, `make eval-assistant`) scores tool routing, required facts, and grounding: every number in an answer must trace back to a tool result. Latest run (`results/assistant_eval.json`): 12 of 12 on routing, facts and grounding. Earlier runs found two real faults, both fixed in the tools rather than the test: ratios returned as fractions were read out as "2.12" instead of "+212%", and a money question was answered at the 95% level instead of the 80% headline.
+A language model (`gemini-3.5-flash-lite`, Gemini API free tier, temperature 0.1) answers only through five deterministic tools over these results and the user's upload. An evaluation set of 12 questions (`src/promo_api/evaluate.py`, `make eval-assistant`) scores tool routing, required facts, and grounding: every number in an answer must match a tool result, the question or the system prompt, allowing for rounding (within 5% or 0.6) and unit changes (fraction to percent, thousands, millions). Questions and a summary of any upload go to Google's free-tier Gemini API, which Google may use to improve its products. Latest run (`results/assistant_eval.json`): 12 of 12 on routing, facts and grounding. Earlier runs found two real faults, both fixed in the tools rather than the test: ratios returned as fractions were read out as "2.12" instead of "+212%", and a money question was answered at the 95% level instead of the 80% headline.
 
 ## Limits and intended use
 - Method demonstration on public data ending August 2017; not a live forecast.
@@ -47,4 +47,4 @@ A language model (`gemini-3.5-flash-lite`, Gemini API free tier, temperature 0.1
 - Ranges are per series and day and do not add up to a range for totals.
 
 ## Data
-Corporación Favorita, via the Kaggle competition "Store Sales - Time Series Forecasting". Raw files are never committed or deployed; only derived results and the last 8 weeks of history per series are published.
+Corporación Favorita, via the Kaggle competition "Store Sales - Time Series Forecasting". The raw competition files are not committed or deployed. Published: forecasts and test results, the last 8 weeks of daily sales and promotion counts per series (shown in the app's charts), and the store list (number, city, state, type).

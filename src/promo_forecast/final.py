@@ -182,7 +182,7 @@ def export(paths: Paths | None = None) -> dict:
     ].reset_index(drop=True)
 
     raw = read_raw(paths.raw)
-    stores = raw["stores"][["store_nbr", "city", "state", "type", "cluster"]]
+    stores = raw["stores"][["store_nbr", "city", "state", "type"]]
 
     paths.app_data.mkdir(parents=True, exist_ok=True)
     fc.to_parquet(paths.app_data / "forecast.parquet", index=False)

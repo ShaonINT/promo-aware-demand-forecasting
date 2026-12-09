@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ApiError, href, upload, type UploadResult } from '../api'
 import { BandChart } from '../components/charts'
@@ -44,7 +44,7 @@ export default function TryData() {
           <H1>Forecast your own sales in under a minute</H1>
           <p className="mt-3 text-base leading-relaxed text-ink">
             Upload daily sales. The file is checked, a model is trained on it and tested on your last 16 days, and you get a
-            16-day forecast with ranges. Your file is processed in memory and never stored.
+            16-day forecast with ranges. Your file is used only to make this forecast and is deleted straight after; it is not saved or logged.
           </p>
         </div>
         <ol aria-label="Progress" className="flex gap-2">
@@ -159,16 +159,23 @@ export default function TryData() {
   )
 }
 
+// RFC 4180 quoting, and a leading apostrophe on text a spreadsheet would run as a formula.
+function csvCell(v: string): string {
+  const safe = /^[=+\-@\t\r]/.test(v) ? `'${v}` : v
+  return `"${safe.replace(/"/g, '""')}"`
+}
+
 function toCsv(r: UploadResult): string {
   const head = 'series_id,date,on_promotion,forecast,lo80,hi80,lo95,hi95'
-  const rows = r.forecast.map((f) => [JSON.stringify(f.unique_id), f.ds, f.on_promotion, f.yhat, f.lo80, f.hi80, f.lo95, f.hi95].join(','))
+  const rows = r.forecast.map((f) => [csvCell(f.unique_id), f.ds, f.on_promotion, f.yhat, f.lo80, f.hi80, f.lo95, f.hi95].join(','))
   return [head, ...rows].join('\n')
 }
 
 function Results({ name, r, onReset }: { name: string; r: UploadResult; onReset: () => void }) {
   const [sel, setSel] = useState(r.series[0]?.unique_id)
   const b = r.backtest
-  const better = 1 - b.model.wape / b.baseline.wape
+  const better = b.model.wape != null && b.baseline.wape ? 1 - b.model.wape / b.baseline.wape : 0
+  const wapeText = (w: number | null, d?: number) => (w == null ? 'n/a (no sales)' : `${pct(w, d)} WAPE`)
   const chart = [
     ...r.history.filter((h) => h.unique_id === sel).slice(-28).map((h) => ({ ds: h.ds, actual: h.y, promo: h.on_promotion > 0 })),
     ...r.forecast.filter((f) => f.unique_id === sel).map((f) => ({
@@ -179,7 +186,8 @@ function Results({ name, r, onReset }: { name: string; r: UploadResult; onReset:
       promo: f.on_promotion > 0,
     })),
   ]
-  const csvUrl = URL.createObjectURL(new Blob([toCsv(r)], { type: 'text/csv' }))
+  const csvUrl = useMemo(() => URL.createObjectURL(new Blob([toCsv(r)], { type: 'text/csv' })), [r])
+  useEffect(() => () => URL.revokeObjectURL(csvUrl), [csvUrl])
   return (
     <>
       <Card>
@@ -209,9 +217,9 @@ function Results({ name, r, onReset }: { name: string; r: UploadResult; onReset:
       </Card>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Kpi label={`Model error, your last 16 days`} value={`${pct(b.model.wape)} WAPE`} note={`trained without ${shortDate(b.window[0])} to ${shortDate(b.window[1])}`} />
-        <Kpi label="Baseline: repeat last week" value={`${pct(b.baseline.wape)} WAPE`} note={better > 0 ? `model is ${pct(better, 0)} more accurate` : 'baseline is as good or better here'} tone={better > 0 ? 'good' : undefined} />
-        <Kpi label="80% range held, last 16 days" value={pct(b.coverage['80'])} note={`95% range: ${pct(b.coverage['95'])}`} />
+        <Kpi label={`Model error, your last 16 days`} value={wapeText(b.model.wape)} note={`trained without ${shortDate(b.window[0])} to ${shortDate(b.window[1])}`} />
+        <Kpi label="Baseline: repeat last week" value={wapeText(b.baseline.wape)} note={better > 0 ? `model is ${pct(better, 0)} more accurate` : 'baseline is as good or better here'} tone={better > 0 ? 'good' : undefined} />
+        <Kpi label="80% range held, last 16 days" value={pct(b.coverage['80'])} note={`95% range: ${pct(b.coverage['95'])} · ${int(r.summary.n_series * 16)} series-days checked`} />
         <Kpi label="Forecast, next 16 days" value={units(r.summary.forecast_units)} note={`${r.summary.ranges} ranges`} />
       </div>
 
@@ -223,7 +231,7 @@ function Results({ name, r, onReset }: { name: string; r: UploadResult; onReset:
             <select value={sel} onChange={(e) => setSel(e.target.value)} className="mt-1 block h-11 min-w-64 rounded border border-[#C9D3E0] bg-white px-3 font-normal">
               {r.series.map((s) => (
                 <option key={s.unique_id} value={s.unique_id}>
-                  {s.unique_id} · error {pct(s.wape, 0)}
+                  {s.unique_id} · {s.wape == null ? 'no recent sales' : `error ${pct(s.wape, 0)}`}
                 </option>
               ))}
             </select>

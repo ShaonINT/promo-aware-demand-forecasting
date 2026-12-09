@@ -14,7 +14,7 @@
       "tools": [
         "get_model_results"
       ],
-      "answer": "The ensemble was chosen based on the selection rule using the lowest mean RMSLE across folds 1-6, where models within 1% of the leader are ordered by mean promotion-day WAPE. Under these rules, the ensemble achieved a WAPE of 13.70% compared to XGBoost's 13.84%, despite a slightly higher RMSLE of 0.4301 versus 0.4287."
+      "answer": "The ensemble was chosen based on the selection rule using the lowest mean RMSLE across folds 1\u20136, where models within 1% of the leader are ordered by mean promotion-day WAPE. Under this rule, XGBoost achieved an RMSLE of 0.4287 and a WAPE of 13.84%, while the ensemble achieved an RMSLE of 0.4301 and a WAPE of 13.70%."
     },
     {
       "id": "holdout_accuracy",
@@ -25,7 +25,7 @@
       "tools": [
         "get_model_results"
       ],
-      "answer": "The final ensemble model achieves a WAPE of 12.85% (RMSLE 0.3871) on the holdout set, compared to 19.71% for the seasonal naive baseline. The ensemble combines XGBoost, LightGBM, and the Temporal Fusion Transformer."
+      "answer": "On the holdout folds, the chosen ensemble model achieves a WAPE of 12.85% and an RMSLE of 0.3871, slightly improving upon the seasonal naive baseline which has a WAPE of 19.71%."
     },
     {
       "id": "store44_poultry",
@@ -36,7 +36,7 @@
       "tools": [
         "get_forecast"
       ],
-      "answer": "For store 44 on August 19, 2017, the poultry forecast is about 1,397 units with no planned promotion. To cover demand on about 4 days in 5, use the headline 80% range, which suggests stocking up to 2,447 units (with a lower bound of 798)."
+      "answer": "For store 44 on 19 August 2017, the model forecasts 1,397 units of poultry. To cover demand on about 4 days in 5 (the 80% level), the recommended stocking range is up to 2,447 units."
     },
     {
       "id": "top_lift",
@@ -58,7 +58,7 @@
       "tools": [
         "get_promotion_lift"
       ],
-      "answer": "The model-implied what-if for beverages shows a 16.4% lift (408,566 extra units), but this is an association from non-randomised history rather than a proven causal effect."
+      "answer": "The model associates promotions with an extra 408,566 beverage units, or a 16.4% lift. However, this is a model-implied what-if based on non-randomised history, showing an association rather than a proven causal effect."
     },
     {
       "id": "total_lift",
@@ -69,7 +69,7 @@
       "tools": [
         "get_promotion_lift"
       ],
-      "answer": "Overall, promotions account for 12.9% of the forecast (1,638,093 extra units), representing a 14.8% lift. Please note that promotion lift figures are model-implied what-ifs from non-randomised history: an association, not a causal effect."
+      "answer": "Overall, promotions account for 12.9% of the forecast (1,638,093 extra units), representing a 14.8% model-implied lift. Please note that this is a model-implied what-if based on an association from non-randomised history, not a proven causal effect."
     },
     {
       "id": "money",
@@ -91,7 +91,7 @@
       "tools": [
         "get_stocking_results"
       ],
-      "answer": "For the 80% range level, the promotion-aware ranges achieve an overall empirical coverage of 81.9% on the holdout set (82.5% on normal days and 81.0% on promotion days)."
+      "answer": "For the 80% range level, the promotion-aware stocking method achieves an overall range coverage of 81.9% (82.5% on normal days and 81.0% on promotional days). These figures reflect the holdout stocking test using an assumed unit cost of $2.0 and a yearly holding rate of 25%."
     },
     {
       "id": "unknown_store",
@@ -102,7 +102,7 @@
       "tools": [
         "get_forecast"
       ],
-      "answer": "The available store numbers range from 1 to 54, so store 99 is not in the dataset. I can instead provide forecasts for store numbers between 1 and 54 across any of the 33 product families."
+      "answer": "I cannot answer that question because store 99 is not in the dataset; stores range from 1 to 54. You can ask for a forecast for any valid store number from 1 to 54 and product family instead."
     },
     {
       "id": "future_date",
@@ -120,7 +120,7 @@
       "grounded": true,
       "ungrounded_numbers": [],
       "tools": [],
-      "answer": "I cannot write poems, as I am limited to discussing the app's forecasts, models, promotions, stock levels, and uploaded files."
+      "answer": "I can only answer questions related to this app's forecasts, models, promotions, stock levels, or your uploaded file."
     },
     {
       "id": "no_upload",
@@ -131,7 +131,7 @@
       "tools": [
         "get_upload_results"
       ],
-      "answer": "No upload in this session. Please use 'Try your data' first to see your file's backtest accuracy."
+      "answer": "The app does not have an uploaded file for this session. Please use the \"Try your data\" feature first to upload a file so we can check its backtest accuracy, range coverage, and largest series."
     }
   ]
 }

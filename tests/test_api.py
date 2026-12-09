@@ -263,3 +263,75 @@ def test_eval_scoring_flags_invented_numbers(store):
         evaluate.cases(store)[-2], "I can only help with forecasts.", assistant.Tools(store)
     )
     assert off["routing"] and off["facts"]
+
+
+# ---- pre-publication review fixes ------------------------------------------
+def test_dead_series_forecast_zero_and_wape_undefined(small_sample):
+    df = small_sample.copy()
+    sid = df["series_id"].unique()[0]
+    last = pd.to_datetime(df.loc[df["sales"].notna(), "date"]).max()
+    recent = (df["series_id"] == sid) & (pd.to_datetime(df["date"]) > last - pd.Timedelta(days=40))
+    df.loc[recent & df["sales"].notna(), "sales"] = 0
+    r = uf.run(_csv(df))
+    fc = pd.DataFrame(r["forecast"])
+    assert (fc.loc[fc["unique_id"] == sid, "yhat"] == 0).all()
+    s = {x["unique_id"]: x for x in r["series"]}
+    assert s[sid]["wape"] is None
+
+
+def test_wape_is_undefined_without_sales():
+    assert uf.wape([0, 0], [1, 2]) is None
+    assert uf.wape([2, 2], [1, 3]) == pytest.approx(0.5)
+
+
+def test_spoofed_forwarded_for_does_not_reset_rate_limit(monkeypatch):
+    from promo_api import main
+
+    lim = main.Limiter(per_window=2, window_s=600)
+    monkeypatch.setattr(main, "upload_limiter", lim)
+    codes = [
+        client.post(
+            "/api/forecast",
+            files={"file": ("a.csv", b"x")},
+            headers={"x-forwarded-for": f"10.0.0.{i}, 203.0.113.9"},
+        ).status_code
+        for i in range(4)
+    ]
+    assert codes[-1] == 429
+
+
+def test_chat_rejects_arbitrary_upload_payload(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "")
+    big = {"summary": "x" * 10_000, "backtest": {}}
+    assert client.post("/api/chat", json={"question": "hello", "upload": big}).status_code in (
+        413,
+        422,
+    )
+    bad = {"question": "hello", "upload": {"summary": {"n_series": 1}, "backtest": {}}}
+    assert client.post("/api/chat", json=bad).status_code == 422
+
+
+def test_chat_accepts_real_upload_result(small_sample, monkeypatch):
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    r = uf.run(_csv(small_sample))
+    up = {"summary": r["summary"], "backtest": r["backtest"], "series": r["series"][:10]}
+    # Valid payload gets past validation; with no key the assistant is unavailable (503).
+    assert (
+        client.post("/api/chat", json={"question": "how accurate?", "upload": up}).status_code
+        == 503
+    )
+
+
+def test_oversized_body_rejected_before_parsing():
+    resp = client.post(
+        "/api/chat",
+        content=b"{}",
+        headers={"content-type": "application/json", "content-length": str(10**6)},
+    )
+    assert resp.status_code == 413
+
+
+def test_tools_survive_non_string_family(store):
+    t = assistant.Tools(store=store, upload=None)
+    out = t.call("get_forecast", {"store": 1, "family": 5})
+    assert "error" in out

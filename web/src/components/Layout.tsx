@@ -48,7 +48,7 @@ export default function Layout() {
       <footer className="border-t border-line bg-white">
         <div className="mx-auto flex max-w-[1280px] flex-wrap justify-between gap-3 px-5 py-6 text-[13px] text-muted md:px-8">
           <span>
-            Data: Corporación Favorita, via the Kaggle “Store Sales – Time Series Forecasting” competition. Derived results only.
+            Data: Corporación Favorita, via the Kaggle “Store Sales – Time Series Forecasting” competition. Shown here: forecasts, test results and the last 8 weeks of daily sales per series.
           </span>
           <span>
             Built by Shaon Biswas{health.data ? ` · code ${health.data.git_commit.slice(0, 7)}` : ''}

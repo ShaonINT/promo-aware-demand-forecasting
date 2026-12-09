@@ -128,13 +128,13 @@ export interface UploadResult {
   checks: { status: 'ok' | 'warn'; title: string; detail: string }[]
   backtest: {
     window: [string, string]
-    model: { wape: number; rmsle: number }
-    baseline: { wape: number; rmsle: number; name: string }
+    model: { wape: number | null; rmsle: number }
+    baseline: { wape: number | null; rmsle: number; name: string }
     coverage: Record<string, number>
     calibration_window: [string, string]
     calibration_points: number
   }
-  series: { unique_id: string; wape: number; actual: number; forecast: number; promo_days: number }[]
+  series: { unique_id: string; wape: number | null; actual: number; forecast: number; promo_days: number }[]
   history: { unique_id: string; ds: string; y: number; on_promotion: number }[]
   forecast: { unique_id: string; ds: string; on_promotion: number; yhat: number; lo80: number; hi80: number; lo95: number; hi95: number }[]
 }

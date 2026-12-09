@@ -51,7 +51,7 @@ export default function Assistant() {
   async function ask(q: string) {
     const question = q.trim()
     if (!question || busy) return
-    const history = msgs.filter((m) => !m.error).map((m) => ({ role: m.role, text: m.text }))
+    const history = msgs.filter((m) => !m.error).slice(-6).map((m) => ({ role: m.role, text: m.text }))
     setMsgs((m) => [...m, { role: 'user', text: question }])
     setText('')
     setBusy(true)
@@ -202,8 +202,9 @@ export default function Assistant() {
             <input type="checkbox" checked={speak} onChange={(e) => setSpeak(e.target.checked)} className="h-5 w-5 accent-accent" />
           </label>
           <p className="mt-3 text-[13px] leading-relaxed text-muted">
-            Voice uses your browser's own speech features. Nothing is recorded or stored; questions are sent to the language
-            model only to answer them.
+            Voice input uses your browser's speech recognition, which in Chrome sends audio to Google. Questions, and a summary of
+            any upload, are sent to Google's Gemini API (free tier), which Google may use to improve its products. This app
+            saves nothing.
           </p>
         </Card>
       </aside>

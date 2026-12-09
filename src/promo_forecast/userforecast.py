@@ -218,6 +218,9 @@ def validate(raw: bytes) -> Checked:
     )
 
 
+DEAD_DAYS = 28
+
+
 def _fit_predict(train: pd.DataFrame, future: pd.DataFrame) -> pd.DataFrame:
     """Global LightGBM on log1p sales; returns unique_id, ds, yhat (clipped at 0)."""
     cutoff = train["ds"].max()
@@ -247,6 +250,11 @@ def _fit_predict(train: pd.DataFrame, future: pd.DataFrame) -> pd.DataFrame:
     x = future.assign(log_promo=np.log1p(future[PROMO]))
     out = fcst.predict(h=HORIZON, X_df=x).rename(columns={"lgbm": "yhat"})
     out["yhat"] = out["yhat"].clip(lower=0)
+    # Series with no sales in the last 28 days are forecast as 0. Without this, LightGBM's
+    # special handling of exact zeros plus recursive lags can turn a dead series into ~15/day.
+    recent = train[train["ds"] > cutoff - pd.Timedelta(days=DEAD_DAYS)]
+    dead = recent.groupby("unique_id")["y"].sum().loc[lambda x: x <= 0].index
+    out.loc[out["unique_id"].isin(dead), "yhat"] = 0.0
     return out[["unique_id", "ds", "yhat"]]
 
 
@@ -273,9 +281,11 @@ def _window(hist: pd.DataFrame, end_offset: int) -> tuple[pd.DataFrame, pd.DataF
     return train, test[["unique_id", "ds", PROMO]], test
 
 
-def wape(y, yhat) -> float:
+def wape(y, yhat) -> float | None:
+    """Weighted absolute percentage error; undefined (None) when nothing was sold."""
     y, yhat = np.asarray(y, float), np.asarray(yhat, float)
-    return float(np.abs(y - yhat).sum() / max(y.sum(), 1e-9))
+    total = y.sum()
+    return float(np.abs(y - yhat).sum() / total) if total > 0 else None
 
 
 def rmsle(y, yhat) -> float:
@@ -372,7 +382,8 @@ def run(raw: bytes) -> dict:
         out = df.copy()
         if "ds" in out:
             out["ds"] = out["ds"].dt.strftime("%Y-%m-%d")
-        return out.round(4).to_dict("records")
+        out = out.round(4)
+        return out.astype(object).where(out.notna(), None).to_dict("records")
 
     return {
         "summary": {

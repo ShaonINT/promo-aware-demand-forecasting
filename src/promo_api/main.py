@@ -18,8 +18,8 @@ from typing import Annotated
 from fastapi import FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, Field
+from fastapi.responses import JSONResponse, StreamingResponse
+from pydantic import BaseModel, ConfigDict, Field
 
 from promo_api import assistant
 from promo_api.store import LEVELS, get_store
@@ -49,6 +49,22 @@ app.add_middleware(
 )
 
 
+MAX_BODY = {"/api/forecast": 21 * 1024 * 1024, "/api/chat": 64 * 1024}
+
+
+@app.middleware("http")
+async def limit_body_size(request: Request, call_next):
+    """Refuse oversized POST bodies from Content-Length, before anything is read."""
+    limit = MAX_BODY.get(request.url.path)
+    if request.method == "POST" and limit is not None:
+        length = request.headers.get("content-length")
+        if length is None or not length.isdigit():
+            return JSONResponse({"detail": "Content-Length required."}, status_code=411)
+        if int(length) > limit:
+            return JSONResponse({"detail": "Request is too large."}, status_code=413)
+    return await call_next(request)
+
+
 # ---- rate limiting (in memory: one process on a small box) --------------------
 class Limiter:
     def __init__(self, per_window: int, window_s: int):
@@ -69,24 +85,36 @@ class Limiter:
 
 upload_limiter = Limiter(per_window=6, window_s=600)
 chat_limiter = Limiter(per_window=20, window_s=600)
-_daily = {"day": date.today(), "count": 0}
+_daily: dict = {"day": date.today(), "count": 0, "by_ip": {}}
 _daily_lock = threading.Lock()
 _upload_slot = asyncio.Semaphore(1)  # one model training at a time on a small CPU
 
 
 def _client(request: Request) -> str:
+    """Client address for rate limits.
+
+    Behind the hosting proxy the *rightmost* X-Forwarded-For entry is the one the proxy
+    added; entries to its left are whatever the client sent and cannot be trusted.
+    """
     fwd = request.headers.get("x-forwarded-for")
-    return fwd.split(",")[0].strip() if fwd else (request.client.host if request.client else "?")
+    if fwd:
+        return fwd.split(",")[-1].strip()
+    return request.client.host if request.client else "?"
 
 
-def _daily_cap() -> None:
+def _daily_cap(client: str) -> None:
     cap = int(os.environ.get("PF_CHAT_DAILY_CAP", "300"))
+    per_ip = int(os.environ.get("PF_CHAT_DAILY_CAP_PER_IP", "40"))
     with _daily_lock:
         if _daily["day"] != date.today():
-            _daily.update(day=date.today(), count=0)
+            _daily.update(day=date.today(), count=0, by_ip={})
+        by_ip = _daily.setdefault("by_ip", {})
         if _daily["count"] >= cap:
             raise HTTPException(429, "The assistant has reached today's limit. Try again tomorrow.")
+        if by_ip.get(client, 0) >= per_ip:
+            raise HTTPException(429, "You have reached today's question limit. Try again tomorrow.")
         _daily["count"] += 1
+        by_ip[client] = by_ip.get(client, 0) + 1
 
 
 # ---- case study ---------------------------------------------------------------
@@ -197,17 +225,62 @@ class Turn(BaseModel):
     text: str = Field(max_length=4000)
 
 
+class UploadSummaryIn(BaseModel):
+    """What the browser may pass about its upload: numbers and short ids only."""
+
+    model_config = ConfigDict(extra="ignore")
+    n_series: int = Field(ge=0, le=500)
+    history_start: str = Field(max_length=10)
+    history_end: str = Field(max_length=10)
+    forecast_start: str = Field(max_length=10)
+    forecast_end: str = Field(max_length=10)
+    forecast_units: float
+    ranges: str = Field(pattern="^(pooled|promotion-aware)$")
+
+
+class MetricIn(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    wape: float | None
+    rmsle: float
+
+
+class BacktestIn(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    window: list[str] = Field(max_length=2)
+    model: MetricIn
+    baseline: MetricIn
+    coverage: dict[str, float] = Field(max_length=2)
+    calibration_points: int = Field(ge=0)
+
+
+class SeriesIn(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    unique_id: str = Field(max_length=64)
+    wape: float | None
+    actual: float
+    forecast: float
+    promo_days: int = Field(ge=0, le=16)
+
+
+class UploadIn(BaseModel):
+    summary: UploadSummaryIn
+    backtest: BacktestIn
+    series: list[SeriesIn] = Field(default_factory=list, max_length=10)
+
+
 class ChatIn(BaseModel):
     question: str = Field(min_length=2, max_length=500)
     history: list[Turn] = Field(default_factory=list, max_length=12)
-    upload: dict | None = None
+    upload: UploadIn | None = None
 
 
 @app.post("/api/chat")
 async def chat(body: ChatIn, request: Request) -> dict:
-    chat_limiter.check(_client(request))
-    _daily_cap()
-    tools = assistant.Tools(store=get_store(), upload=body.upload)
+    client = _client(request)
+    chat_limiter.check(client)
+    _daily_cap(client)
+    upload = body.upload.model_dump() if body.upload else None
+    tools = assistant.Tools(store=get_store(), upload=upload)
     try:
         return await run_in_threadpool(
             assistant.answer, body.question, [t.model_dump() for t in body.history], tools
