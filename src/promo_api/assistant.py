@@ -337,6 +337,13 @@ DECLARATIONS = [
 
 MAX_TOOL_ROUNDS = 4
 DEFAULT_MODEL = "gemini-3.5-flash-lite"  # pinned; override with PF_GEMINI_MODEL
+# Free-tier quotas are per model, so when one model's daily quota is used up (429) the
+# turn is retried from the start on the next. Override with PF_GEMINI_FALLBACKS.
+DEFAULT_FALLBACKS = "gemini-3.1-flash-lite,gemini-3.5-flash"
+QUOTA_MESSAGE = (
+    "The assistant has used up its free daily allowance of model requests. "
+    "It resets at midnight Pacific time (08:00 UK time). The rest of the app still works."
+)
 
 
 class AssistantUnavailable(RuntimeError):
@@ -357,7 +364,11 @@ def answer(question: str, history: list[dict], tools: Tools) -> dict:
             timeout=30_000, retry_options=types.HttpRetryOptions(attempts=2)
         ),
     )
-    model = os.environ.get("PF_GEMINI_MODEL", DEFAULT_MODEL)
+    primary = os.environ.get("PF_GEMINI_MODEL", DEFAULT_MODEL)
+    fallbacks = os.environ.get("PF_GEMINI_FALLBACKS", DEFAULT_FALLBACKS)
+    models = [primary] + [
+        m.strip() for m in fallbacks.split(",") if m.strip() and m.strip() != primary
+    ]
     config = types.GenerateContentConfig(
         system_instruction=SYSTEM,
         temperature=0.1,
@@ -367,29 +378,44 @@ def answer(question: str, history: list[dict], tools: Tools) -> dict:
         ],
         automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
     )
-    contents: list = [
+    history_contents: list = [
         types.Content(
             role="user" if h["role"] == "user" else "model", parts=[types.Part(text=h["text"])]
         )
         for h in history[-6:]
     ]
-    contents.append(types.Content(role="user", parts=[types.Part(text=question)]))
-    try:
-        for _ in range(MAX_TOOL_ROUNDS):
-            resp = client.models.generate_content(model=model, contents=contents, config=config)
-            calls = resp.function_calls or []
-            if not calls:
-                return {"text": (resp.text or "").strip(), "tools": tools.calls, "model": model}
-            contents.append(resp.candidates[0].content)
-            parts = [
-                types.Part.from_function_response(
-                    name=c.name, response=tools.call(c.name, dict(c.args or {})), id=c.id
-                )
-                for c in calls
-            ]
-            contents.append(types.Content(role="user", parts=parts))
-    except errors.APIError as err:
-        raise AssistantUnavailable(f"The model provider returned an error ({err.code}).") from err
+    history_contents.append(types.Content(role="user", parts=[types.Part(text=question)]))
+    for i, model in enumerate(models):
+        try:
+            return _turn(client, model, config, list(history_contents), tools, types)
+        except errors.APIError as err:
+            if err.code == 429 and i + 1 < len(models):
+                tools.calls.clear()
+                tools.results.clear()
+                continue
+            if err.code == 429:
+                raise AssistantUnavailable(QUOTA_MESSAGE) from err
+            raise AssistantUnavailable(
+                f"The model provider returned an error ({err.code})."
+            ) from err
+    raise AssistantUnavailable(QUOTA_MESSAGE)
+
+
+def _turn(client, model: str, config, contents: list, tools: Tools, types) -> dict:
+    """One answer on one model: call tools until the model replies in text."""
+    for _ in range(MAX_TOOL_ROUNDS):
+        resp = client.models.generate_content(model=model, contents=contents, config=config)
+        calls = resp.function_calls or []
+        if not calls:
+            return {"text": (resp.text or "").strip(), "tools": tools.calls, "model": model}
+        contents.append(resp.candidates[0].content)
+        parts = [
+            types.Part.from_function_response(
+                name=c.name, response=tools.call(c.name, dict(c.args or {})), id=c.id
+            )
+            for c in calls
+        ]
+        contents.append(types.Content(role="user", parts=parts))
     return {
         "text": "I could not finish that answer within the tool-call limit. "
         "Try a narrower question.",

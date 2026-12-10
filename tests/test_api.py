@@ -401,3 +401,36 @@ def test_upload_tool_reports_percent_and_separates_periods():
     s = out["largest_series"][0]
     assert s["forecast_next_16_days"] == 50 and s["backtest_actual_last_16_days"] == 49
     assert "same period" in out["note"]
+
+
+def test_assistant_falls_back_to_next_model_on_quota(monkeypatch):
+    from google.genai import errors
+
+    from promo_api import assistant
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test")
+    monkeypatch.setenv("PF_GEMINI_FALLBACKS", "fallback-a,fallback-b")
+    tried = []
+
+    def fake_turn(client, model, config, contents, tools, types):
+        tried.append(model)
+        if model != "fallback-b":
+            raise errors.APIError(429, {"error": {"message": "quota"}})
+        return {"text": "ok", "tools": [], "model": model}
+
+    monkeypatch.setattr(assistant, "_turn", fake_turn)
+    out = assistant.answer("q", [], assistant.Tools(store=None))
+    assert out["model"] == "fallback-b" and tried == [
+        assistant.DEFAULT_MODEL,
+        "fallback-a",
+        "fallback-b",
+    ]
+
+    def always_429(*a, **k):
+        raise errors.APIError(429, {"error": {"message": "quota"}})
+
+    monkeypatch.setattr(assistant, "_turn", always_429)
+    import pytest
+
+    with pytest.raises(assistant.AssistantUnavailable, match="free daily allowance"):
+        assistant.answer("q", [], assistant.Tools(store=None))
