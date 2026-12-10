@@ -96,7 +96,7 @@ export default function TryData() {
               <div role="status" className="flex flex-col items-center gap-3">
                 <span className="h-8 w-8 animate-spin rounded-full border-[3px] border-line border-t-accent" />
                 <div className="font-serif text-2xl">Checking the file and training the model…</div>
-                <div className="text-sm text-ink">Usually 10 to 40 seconds, depending on the number of series.</div>
+                <div className="text-sm text-ink">Usually under a minute on the free server, depending on the number of series. The first request after a quiet spell also wakes the server (about 50 seconds).</div>
               </div>
             ) : (
               <>
