@@ -378,3 +378,26 @@ def test_doc_tool_returns_cited_passages_or_says_not_covered(store):
     assert hit["passages"] and all(p["source"] and p["text"] for p in hit["passages"])
     miss = t.call("search_project_docs", {"query": "Who funded this project?"})
     assert miss["passages"] == [] and "do not answer" in miss["note"]
+
+
+def test_upload_tool_reports_percent_and_separates_periods():
+    from promo_api import assistant
+
+    up = {
+        "summary": {"n_series": 1, "forecast_units": 100.0},
+        "backtest": {
+            "model": {"wape": 0.119},
+            "baseline": {"wape": 0.161},
+            "coverage": {"80": 0.823},
+        },
+        "series": [
+            {"unique_id": "A", "forecast": 50.4, "actual": 49.0, "wape": 0.1, "promo_days": 2}
+        ],
+    }
+    out = assistant.Tools(store=None, upload=up).get_upload_results()
+    bt = out["backtest_last_16_days"]
+    assert bt["model_wape_pct"] == 11.9 and bt["baseline_wape_pct"] == 16.1
+    assert bt["coverage_pct"]["80"] == 82.3
+    s = out["largest_series"][0]
+    assert s["forecast_next_16_days"] == 50 and s["backtest_actual_last_16_days"] == 49
+    assert "same period" in out["note"]

@@ -20,6 +20,7 @@ import os
 import re
 import time
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 
 from promo_api import assistant
@@ -44,6 +45,15 @@ class Case:
     upload: dict | None = None
 
 
+@lru_cache(maxsize=1)
+def _sample_upload() -> dict:
+    """The app's sample file run through the upload pipeline (deterministic)."""
+    from promo_forecast import userforecast
+    from promo_forecast.samplefile import make_sample
+
+    return userforecast.run(make_sample().to_csv(index=False).encode())
+
+
 def cases(store: Store) -> list[Case]:
     ov = store.overview()
     k, ev = ov["kpis"], ov["evidence"]
@@ -51,6 +61,8 @@ def cases(store: Store) -> list[Case]:
     lift = store.lift_by_family().set_index("family")["lift"]
     money3 = store.inventory(unit_cost=3.0)["money"]
     cov = store.coverage("promo_aware")["0.80"]
+    up = _sample_upload()
+    up_payload = {"summary": up["summary"], "backtest": up["backtest"], "series": up["series"][:10]}
     return [
         Case(
             "why_ensemble",
@@ -164,6 +176,23 @@ def cases(store: Store) -> list[Case]:
             "search_project_docs",
             [],
             [NOT_COVERED],
+        ),
+        # ---- the user's own upload (the synthetic sample file)
+        Case(
+            "upload_accuracy",
+            "How accurate was the forecast on my file?",
+            "get_upload_results",
+            [up["backtest"]["model"]["wape"] * 100, up["backtest"]["baseline"]["wape"] * 100],
+            ["baseline|repeat|last week"],
+            upload=up_payload,
+        ),
+        Case(
+            "upload_largest",
+            "Which of my series has the largest forecast?",
+            "get_upload_results",
+            [up["series"][0]["forecast"]],
+            [up["series"][0]["unique_id"].lower()],
+            upload=up_payload,
         ),
         Case(
             "no_upload",
