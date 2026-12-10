@@ -4,7 +4,7 @@ Forecasting daily store sales 16 days ahead when promotions are planned, and siz
 with ranges that know whether a day is on promotion. Built on the public Kaggle Favorita data
 (54 stores × 33 product families, 1,782 series).
 
-**Live app:** https://retailforecasting.imshaon.com · **API:** https://huggingface.co/spaces/imShaon90/promo-forecast-api · **Model card:** [docs/model_card.md](docs/model_card.md)
+**Live app:** https://retailforecasting.imshaon.com · **API:** https://retail-forecasting-api-8k6r.onrender.com/api/health · **Model card:** [docs/model_card.md](docs/model_card.md)
 
 ![Overview page](docs/screenshots/overview.png)
 
@@ -49,7 +49,7 @@ traces back to a tool result or retrieved passage. Latest run: 18 of 18.
 ## Architecture
 
 ```
-React + Vite + Tailwind (Vercel)  ──►  FastAPI (Docker on Hugging Face Spaces)
+React + Vite + Tailwind (Vercel)  ──►  FastAPI (Docker on Render)
                                            ├─ serving/data/*.parquet   pre-computed forecasts and results
                                            ├─ promo_forecast.userforecast   LightGBM for uploaded files
                                            └─ promo_api.assistant   Gemini with tool calls (key server-side)
