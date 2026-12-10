@@ -44,7 +44,7 @@ Every number is produced by code in this repo and served from `serving/data/`.
 
 The assistant is checked by an 18-question eval (`make eval-assistant`) that scores tool routing,
 required facts, citations, refusals of questions the documents don't cover, and whether every number
-traces back to a tool result or retrieved passage. Latest run: 18 of 18.
+traces back to a tool result or retrieved passage. Latest run, against the live site: 20 of 20 (`results/assistant_eval_live.json`).
 
 ## Architecture
 

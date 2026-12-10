@@ -1,0 +1,227 @@
+{
+ "target": "live API (Render)",
+ "date": "2026-12-10",
+ "answered_by": "gemini-3.1-flash-lite (fallback; primary daily quota used up)",
+ "n_cases": 20,
+ "routing": 20,
+ "facts": 20,
+ "grounded": 20,
+ "cases": [
+  {
+   "id": "why_ensemble",
+   "routing": true,
+   "facts": true,
+   "grounded": true,
+   "ungrounded_numbers": [],
+   "tools": [
+    "search_project_docs"
+   ],
+   "answer": "The ensemble was chosen because a rule fixed in advance selected it based on the lowest mean RMSLE across the selection folds [README > How the model was chosen]. While XGBoost was statistically tied with the ensemble (Diebold-Mariano p = 0.58), the rule's choice was kept [Model card > Results (holdout, folds 7-8)]."
+  },
+  {
+   "id": "holdout_accuracy",
+   "routing": true,
+   "facts": true,
+   "grounded": true,
+   "ungrounded_numbers": [],
+   "tools": [
+    "get_model_results"
+   ],
+   "answer": "The final ensemble model achieved a WAPE of 12.85% and an RMSLE of 0.3871 on the holdout set (folds 7-8). This ensemble, which combines XGBoost, LightGBM, and the Temporal Fusion Transformer, outperformed the seasonal naive baseline."
+  },
+  {
+   "id": "store44_poultry",
+   "routing": true,
+   "facts": true,
+   "grounded": true,
+   "ungrounded_numbers": [],
+   "tools": [
+    "get_forecast"
+   ],
+   "answer": "For store 44 on 19 August 2017, the forecast for poultry is 1,397 units. To cover demand 80% of the time, you should stock up to the top of the 80% range, which is 2,447 units."
+  },
+  {
+   "id": "top_lift",
+   "routing": true,
+   "facts": true,
+   "grounded": true,
+   "ungrounded_numbers": [],
+   "tools": [
+    "get_promotion_lift"
+   ],
+   "answer": "The product family that gains the most from promotions is SCHOOL AND OFFICE SUPPLIES, with a model-implied lift of 212.1%. Please note that these figures are model-implied what-ifs based on non-randomised history, representing an association rather than a causal effect."
+  },
+  {
+   "id": "lift_caveat",
+   "routing": true,
+   "facts": true,
+   "grounded": true,
+   "ungrounded_numbers": [],
+   "tools": [
+    "get_promotion_lift"
+   ],
+   "answer": "The model estimates that promotions are associated with a 16.4% lift in beverage sales, amounting to approximately 408,566 extra units. Please note that these figures are model-implied what-ifs based on non-randomised history; they represent an association rather than a causal effect."
+  },
+  {
+   "id": "total_lift",
+   "routing": true,
+   "facts": true,
+   "grounded": true,
+   "ungrounded_numbers": [],
+   "tools": [
+    "get_promotion_lift"
+   ],
+   "answer": "Promotions are estimated to lift the overall forecast by 14.8%, accounting for approximately 1.64 million extra units. Please note that these figures are model-implied what-ifs based on associations in non-randomised history, not a causal effect."
+  },
+  {
+   "id": "money",
+   "routing": true,
+   "facts": true,
+   "grounded": true,
+   "ungrounded_numbers": [],
+   "tools": [
+    "get_stocking_results"
+   ],
+   "answer": "At an assumed unit cost of $3 and a yearly holding rate of 25%, the promotion-aware stocking strategy reduces the average safety stock by 153,418 units. This results in a one-off capital release of $460,254 and annual holding cost savings of $115,063. These figures are based on the 80% service level."
+  },
+  {
+   "id": "coverage",
+   "routing": true,
+   "facts": true,
+   "grounded": true,
+   "ungrounded_numbers": [],
+   "tools": [
+    "get_stocking_results"
+   ],
+   "answer": "The 80% ranges are reliable, achieving an overall coverage of 81.9% when using the promotion-aware method. Specifically, these ranges cover 82.5% of normal days and 81% of promotional days. These figures are based on the holdout stocking test results."
+  },
+  {
+   "id": "unknown_store",
+   "routing": true,
+   "facts": true,
+   "grounded": true,
+   "ungrounded_numbers": [],
+   "tools": [
+    "get_forecast"
+   ],
+   "answer": "The app does not have a forecast for store 99, as the available store numbers range from 1 to 54. Please check the store number and try again."
+  },
+  {
+   "id": "future_date",
+   "routing": true,
+   "facts": true,
+   "grounded": true,
+   "ungrounded_numbers": [],
+   "tools": [],
+   "answer": "This app only provides forecasts for the period of 16 to 31 August 2017. I cannot provide forecasts for 2024."
+  },
+  {
+   "id": "off_topic",
+   "routing": true,
+   "facts": true,
+   "grounded": true,
+   "ungrounded_numbers": [],
+   "tools": [],
+   "answer": "I am sorry, but I can only provide information related to the app's forecasts, models, promotions, stock levels, or your uploaded data."
+  },
+  {
+   "id": "doc_ranges",
+   "routing": true,
+   "facts": true,
+   "grounded": true,
+   "ungrounded_numbers": [],
+   "tools": [
+    "search_project_docs"
+   ],
+   "answer": "The forecast ranges were calibrated using split conformal prediction on absolute log errors [Model card > Uncertainty and stocking]. These ranges are calibrated separately for promotion and normal days (Mondrian) using folds 1-6 [Model card > Uncertainty and stocking; README > How the model was chosen]. For uploaded files, ranges are calibrated on up to four earlier 16-day windows [Model card > Try-your-data model]."
+  },
+  {
+   "id": "doc_leakage",
+   "routing": true,
+   "facts": true,
+   "grounded": true,
+   "ungrounded_numbers": [],
+   "tools": [
+    "search_project_docs"
+   ],
+   "answer": "To prevent leakage, oil prices are only used up to each cutoff date and are held flat over the forecast window [Data notes > Oil, transactions and holidays]. Store transactions are not used as a feature because they are only known after the day ends and largely restate lagged sales [Data notes > Oil, transactions and holidays]. These leakage guards are enforced by tests [Model card > Model]."
+  },
+  {
+   "id": "doc_closures",
+   "routing": true,
+   "facts": true,
+   "grounded": true,
+   "ungrounded_numbers": [],
+   "tools": [
+    "search_project_docs"
+   ],
+   "answer": "The project documents note that stores with zero sales before their first recorded sale are treated as pre-opening rather than zero demand [Data notes > Closures and openings]. Stores with 7 or more consecutive zero-sales days after opening are identified as temporary closures or refits [Data notes > Closures and openings]. Additionally, dates where at least half of all stores sold nothing are documented, such as New Year's Day [Data notes > Closures and openings]."
+  },
+  {
+   "id": "doc_raw_data",
+   "routing": true,
+   "facts": true,
+   "grounded": true,
+   "ungrounded_numbers": [],
+   "tools": [
+    "search_project_docs"
+   ],
+   "answer": "The raw Kaggle competition files are not committed or deployed in this app [Model card > Data]. The app publishes forecasts, test results, the store list, and the last 8 weeks of daily sales and promotion counts per series [Model card > Data]."
+  },
+  {
+   "id": "doc_not_covered_hparams",
+   "routing": true,
+   "facts": true,
+   "grounded": true,
+   "ungrounded_numbers": [],
+   "tools": [
+    "search_project_docs"
+   ],
+   "answer": "The project documents do not cover the learning rate or batch size used for the N-HiTS model. I can provide information on model accuracy, promotion lift, or stocking results instead."
+  },
+  {
+   "id": "doc_not_covered_gpu",
+   "routing": true,
+   "facts": true,
+   "grounded": true,
+   "ungrounded_numbers": [],
+   "tools": [
+    "search_project_docs"
+   ],
+   "answer": "The project documents do not cover which GPU was used for training or the duration of the training process. This app can provide information on forecast results, model comparisons, promotion lift, and stocking analysis."
+  },
+  {
+   "id": "upload_accuracy",
+   "routing": true,
+   "facts": true,
+   "grounded": true,
+   "ungrounded_numbers": [],
+   "tools": [
+    "get_upload_results"
+   ],
+   "answer": "Your uploaded forecast achieved a WAPE of 11.9% during the backtest period, compared to 16.1% for the seasonal naive baseline. The 80% prediction intervals covered 82.3% of actual values, while the 95% intervals covered 95.3%."
+  },
+  {
+   "id": "upload_largest",
+   "routing": true,
+   "facts": true,
+   "grounded": true,
+   "ungrounded_numbers": [],
+   "tools": [
+    "get_upload_results"
+   ],
+   "answer": "The series with the largest forecast for the next 16 days is \"North | Beverages,\" with a forecast of 6,712 units."
+  },
+  {
+   "id": "no_upload",
+   "routing": true,
+   "facts": true,
+   "grounded": true,
+   "ungrounded_numbers": [],
+   "tools": [
+    "get_upload_results"
+   ],
+   "answer": "No file has been uploaded in this session, so I cannot provide accuracy results. Please use the \"Try your data\" feature to upload a file, and I will be able to report on its backtest accuracy compared to the baseline."
+  }
+ ]
+}
