@@ -16,6 +16,6 @@ services:
       - key: PF_MAX_SERIES
         value: "100"
       - key: PF_CORS_ORIGINS
-        value: https://retailforecasting.imshaon.com,https://retail-forecasting.vercel.app
+        value: https://retailforecasting.imshaon.com,https://retail-forecasting-snowy.vercel.app
       - key: GEMINI_API_KEY
         sync: false
