@@ -1,0 +1,21 @@
+# Render Blueprint for the API (free instance). The Gemini key is entered in the Render
+# dashboard (sync: false), never committed.
+services:
+  - type: web
+    name: retail-forecasting-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./serving/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "7860"
+      - key: PF_MAX_SERIES
+        value: "100"
+      - key: PF_CORS_ORIGINS
+        value: https://retailforecasting.imshaon.com,https://retail-forecasting.vercel.app
+      - key: GEMINI_API_KEY
+        sync: false
