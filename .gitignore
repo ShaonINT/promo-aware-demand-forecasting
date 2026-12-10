@@ -26,3 +26,4 @@ web/dist/
 # Naive forecasts repeat raw sales verbatim; regenerate locally with `make benchmark`
 results/predictions/naive/
 results/predictions/seasonal_naive/
+!web/.env.production
